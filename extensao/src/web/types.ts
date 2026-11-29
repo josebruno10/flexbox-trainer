@@ -135,7 +135,7 @@ export type EstadoAutenticacao = {
   displayName?: string;
   email?: string;
   avatarUrl?: string;
-  // O e-mail da conta não está no torneio: entra, mas não corrige.
+  // Entrou com o GitHub ou a Microsoft: treina, mas não corrige.
   aviso?: string;
 };
 

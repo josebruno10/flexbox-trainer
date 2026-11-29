@@ -50,7 +50,7 @@ export class AuthService implements vscode.Disposable {
     message: "Validando a sessão…",
   };
   private sessaoAtual?: SessaoAutenticacao;
-  // Preenchido quando o e-mail do login não está cadastrado no torneio.
+  // Preenchido quando o login (GitHub ou Microsoft) não corrige a dinâmica.
   private avisoCadastro?: string;
   private readonly abrirRetornoLocal: () => Promise<RetornoLocal | undefined>;
   // O servidor que espera o navegador voltar do login com Google.
@@ -287,6 +287,7 @@ export class AuthService implements vscode.Disposable {
         await buscarPerfilAutenticado(
           resultadoLogin.serverToken,
           perfilProvedor.emails,
+          provedor,
         );
       this.avisoCadastro = avisoCadastro;
 
@@ -328,7 +329,7 @@ export class AuthService implements vscode.Disposable {
       });
 
       const { perfil, avisoCadastro } =
-        await buscarPerfilAutenticado(tokenServidor);
+        await buscarPerfilAutenticado(tokenServidor, [], provedor);
       this.avisoCadastro = avisoCadastro;
       await this.salvarSessaoServidor(
         tokenServidor,
@@ -439,6 +440,7 @@ export class AuthService implements vscode.Disposable {
       const { perfil, avisoCadastro } = await buscarPerfilAutenticado(
         sessao.serverToken,
         sessao.emailsProvedor,
+        sessao.tokenGmail,
       );
       if (this.sessaoAtual?.serverToken !== sessao.serverToken) {
         // O aluno saiu ou entrou com outra conta enquanto isto rodava.

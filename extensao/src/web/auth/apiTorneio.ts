@@ -29,7 +29,8 @@ export type ResultadoTrocaLogin = {
 
 export type PerfilAutenticado = {
   perfil: PerfilServidor;
-  // Preenchido quando nenhum e-mail da conta está cadastrado no torneio.
+  // Preenchido quando a conta entra, mas não corrige: só o login do Google
+  // corrige a dinâmica.
   avisoCadastro?: string;
 };
 
@@ -72,6 +73,7 @@ export async function trocarTokenProvedorPorTokenServidor(
 export async function buscarPerfilAutenticado(
   tokenServidor: string,
   emailsProvedor: string[] = [],
+  provedor?: string,
 ): Promise<PerfilAutenticado> {
   const resposta = await fetchComTimeout(
     `${lerUrlBaseApiAutenticacao()}/auth/me`,
@@ -138,15 +140,14 @@ export async function buscarPerfilAutenticado(
           `/usuarios/por-email; usando o /auth/me: ID ${perfil.userId ?? "nenhum"}, ` +
           `time ${perfil.teamId ?? "nenhum"}.`,
   );
-  // Sem cadastro, o servidor aceita o login mas devolve o ID do provedor,
-  // que não existe no torneio; a correção não funcionaria. A extensão não
-  // cadastra ninguém: só corrige quem já está no Frontend Teams Cup.
-  const avisoCadastro = emailCadastrado
-    ? undefined
-    : (candidatos.length > 1
-        ? `Nenhum e-mail desta conta (${candidatos.join(", ")}) está no torneio`
-        : `O e-mail ${perfil.email} não está no torneio`) +
-      ", e só quem está consegue corrigir. Se você se inscreveu, saia e entre com a conta do e-mail inscrito.";
+  // Qualquer um usa a extensão, mas o servidor só corrige a dinâmica de quem
+  // entrou com o Google (com qualquer conta Gmail, inscrita ou não no
+  // torneio). Com o GitHub ou a Microsoft, a correção ainda não funciona.
+  const avisoCadastro =
+    provedor === "github" || provedor === "microsoft"
+      ? `Com ${provedor === "github" ? "o GitHub" : "a Microsoft"} você treina, ` +
+        "mas a correção da dinâmica ainda não funciona. Para corrigir, saia e entre com o Google."
+      : undefined;
 
   if (!perfil.userId) {
     throw new Error("O servidor não informou o ID do usuário.");

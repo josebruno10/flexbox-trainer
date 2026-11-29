@@ -42,7 +42,7 @@ export function obterHtmlAutenticacao(
       <button id="botaoMicrosoft" class="provedor secundario">${ICONE_MICROSOFT}Entrar com Microsoft</button>
       <button id="botaoSair" class="discreto" hidden>Desconectar</button>
     </div>
-    <p class="meta surge" style="--ordem: 4">Use a conta com o e-mail cadastrado no torneio.</p>
+    <p class="meta surge" style="--ordem: 4">Qualquer pessoa pode usar. Para corrigir a dinâmica, entre com o Google: com o GitHub ou a Microsoft, a correção ainda não funciona.</p>
   </main>
   <p class="creditos">${CREDITOS}</p>
   <script src="${scriptUri}"></script>

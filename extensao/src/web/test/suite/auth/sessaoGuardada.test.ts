@@ -241,7 +241,8 @@ suite("AuthService: sessão guardada", () => {
 
     // Sem os e-mails guardados, a sessão passaria a usar o ID do GitHub.
     assert.strictEqual(authService.getSessaoAtual()?.userId, 74);
-    assert.strictEqual(authService.getEstadoAtual().aviso, undefined);
+    // Ao reabrir, a sessão do GitHub continua avisando que não corrige.
+    assert.match(authService.getEstadoAtual().aviso ?? "", /entre com o Google/);
   });
 
   test("invalidarSessao remove token e metadados", async () => {

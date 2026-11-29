@@ -344,7 +344,7 @@
           {
             "id": "entrar",
             "title": "Entre com a sua conta",
-            "description": "Use a conta cujo e-mail está cadastrado no Frontend Teams Cup, de preferência pelo Google.\n[Abrir o FlexBox Trainer](command:flexbox-trainer.iniciar)",
+            "description": "Qualquer pessoa pode usar. Para corrigir a dinâmica, entre com o Google (qualquer conta Gmail serve): com o GitHub ou a Microsoft, a correção ainda não funciona.\n[Abrir o FlexBox Trainer](command:flexbox-trainer.iniciar)",
             "media": {
               "image": {
                 "dark": "media/guia/entrar-escuro.png",

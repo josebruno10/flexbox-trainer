@@ -31,7 +31,7 @@ Tudo sobre a extensão: instalação, uso, regras, comandos, configurações, pr
 ## Requisitos
 
 - VS Code 1.82 (agosto de 2023) ou mais novo.
-- Uma conta cadastrada no Frontend Teams Cup, com o mesmo e-mail que você vai usar para entrar (de preferência pelo Google).
+- Uma conta Gmail, para entrar pelo Google e corrigir a dinâmica. Sem ela, dá para entrar com o GitHub ou a Microsoft e treinar, mas não corrigir.
 - Internet: a extensão valida a sua conta no servidor do torneio ao abrir, e a correção também é feita lá.
 
 ## Instalar e abrir
@@ -75,7 +75,7 @@ Se você já tinha o projeto, rode `git pull` e, dentro de `extensao/`, `npm ins
 Na primeira vez que a extensão roda, ela abre o **guia de primeiros passos**, que mostra cada passo abaixo e marca o que você já fez. Para abri-lo de novo, use **FlexBox Trainer: Guia de Primeiros Passos** ou o menu **⋯** do topo da barra lateral.
 
 1. Clique no ícone do **FlexBox Trainer** na barra de atividades, à esquerda.
-2. Entre com **Google**, **GitHub** ou **Microsoft**. Use a conta cujo e-mail está cadastrado no torneio. Se o e-mail não estiver cadastrado, a barra lateral avisa em amarelo e a correção não funciona.
+2. Entre com **Google**, **GitHub** ou **Microsoft**. Qualquer pessoa pode usar a extensão, mas, para corrigir a dinâmica, entre com o **Google**: o servidor corrige qualquer conta Gmail, inscrita ou não no torneio. Com o GitHub ou a Microsoft, você gera desafios e treina, mas a correção ainda não funciona, e a barra lateral avisa em amarelo.
 
    Com o Google, o navegador abre direto na página de login; escolha a conta e, no fim, o VS Code volta sozinho para a frente, já com a sua conta. A aba do navegador mostra **Pronto!** e pode ser fechada. No VS Code pelo navegador, a volta é pelo endereço `vscode://`, e o navegador pede para abrir o VS Code.
 3. Clique em **Gerar novo desafio**. Se a pasta aberta ainda não tiver `index.html` e `style.css`, a extensão os cria com uma base mínima e os abre. Sem pasta aberta, ela oferece **Abrir pasta**.
@@ -260,8 +260,8 @@ Como no torneio, você só começa e corrige desafios sem elas. Clique em **Ver 
 **O meu desafio foi invalidado.**
 A barra lateral mostra o motivo: uma extensão de IA foi habilitada durante o desafio, ou o `index.html` ou o `style.css` foram alterados fora do editor. Veja [As regras do desafio](#as-regras-do-desafio). Gere um novo desafio e faça-o no editor, sem IA.
 
-**A barra lateral avisa que o meu e-mail não está cadastrado no torneio.**
-Você entrou com uma conta cujo e-mail não existe no torneio (é comum com GitHub ou Microsoft, quando o e-mail deles é outro). A extensão procura o aluno por todos os e-mails verificados da conta; no GitHub, dá para adicionar e confirmar o e-mail do torneio em github.com/settings/emails e entrar de novo. Senão, clique em **Sair** e entre com a conta cadastrada, de preferência pelo Google. A extensão não cadastra ninguém no torneio: sem cadastro no Frontend Teams Cup, dá para gerar desafios e treinar, mas não para corrigir.
+**A barra lateral avisa que a correção da dinâmica não funciona.**
+Você entrou com o GitHub ou a Microsoft. Por enquanto, o servidor só corrige a dinâmica de quem entra com o Google. Clique em **Sair** e entre com o Google, com qualquer conta Gmail.
 
 **Ao apertar F5, apareceu "Select debugger" ou a tela "Run and Debug".**
 O VS Code não abriu a pasta certa. Use **Arquivo → Abrir Pasta** e escolha a pasta `flexbox-trainer`, a que tem `package.json`, `src` e `.vscode` dentro. Se aparecer o aviso de confiança, responda que confia nos autores.

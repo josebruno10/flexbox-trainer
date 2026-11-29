@@ -119,7 +119,11 @@ suite("AuthService: login pelas contas do VS Code", () => {
     assert.deepStrictEqual(buscados, ["pessoal@example.com", "aluno@example.com"]);
     assert.strictEqual(authService.getSessaoAtual()?.userId, 74);
     assert.strictEqual(authService.getSessaoAtual()?.teamId, 46);
-    assert.strictEqual(authService.getEstadoAtual().aviso, undefined);
+    // Mesmo no torneio, pelo GitHub a correção da dinâmica ainda não funciona.
+    assert.match(
+      authService.getEstadoAtual().aviso ?? "",
+      /Com o GitHub você treina, mas a correção da dinâmica ainda não funciona\. Para corrigir, saia e entre com o Google\./,
+    );
     assert.deepStrictEqual(authService.getSessaoAtual()?.emailsProvedor, [
       "pessoal@example.com",
       "aluno@example.com",
@@ -238,6 +242,7 @@ suite("AuthService: login pelas contas do VS Code", () => {
     assert.ok(escoposSolicitados.includes("VSCODE_TENANT:common"));
     assert.strictEqual(authService.getAccessToken(), "token-ms-servidor");
     assert.strictEqual(authService.getSessaoAtual()?.tokenGmail, "microsoft");
+    assert.match(authService.getEstadoAtual().aviso ?? "", /^Com a Microsoft você treina/);
     assert.strictEqual(storage.valor?.includes("oauth-microsoft"), false);
   });
 });

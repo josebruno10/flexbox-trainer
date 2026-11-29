@@ -132,7 +132,7 @@ suite("AuthService: login pelo site", () => {
     ]);
   });
 
-  test("mantém o ID do /auth/me quando o e-mail não está cadastrado no servidor", async () => {
+  test("mantém o ID do /auth/me e não avisa nada quando o e-mail do Google não está cadastrado no servidor", async () => {
     const authService = new AuthService(criarContextoFalso(), SEM_RETORNO_LOCAL);
     const state = await iniciarFluxoGoogle(authService);
     const consultas: string[] = [];
@@ -163,19 +163,10 @@ suite("AuthService: login pelo site", () => {
     assert.strictEqual(authService.getSessaoAtual()?.teamId, 46);
     assert.deepStrictEqual(consultas, ["/api/auth/me", "/api/usuarios/por-email"]);
     assert.strictEqual(authService.getEstadoAtual().status, "authenticated");
-    assert.match(
-      authService.getEstadoAtual().aviso ?? "",
-      /aluno@example\.com não está no torneio/,
-    );
-    // A extensão não cadastra: o aviso diz que sem o torneio não há correção.
-    assert.match(
-      authService.getEstadoAtual().aviso ?? "",
-      /só quem está consegue corrigir/,
-    );
-    assert.strictEqual("podeCadastrar" in authService.getEstadoAtual(), false);
-
-    await authService.invalidarSessao("Saiu.");
+    // Pelo Google, o servidor corrige qualquer conta Gmail: sem aviso, mesmo
+    // fora do torneio.
     assert.strictEqual(authService.getEstadoAtual().aviso, undefined);
+    assert.strictEqual("podeCadastrar" in authService.getEstadoAtual(), false);
   });
 
   test("não conclui o login quando a busca pelo e-mail falha por outro motivo", async () => {
