@@ -2,6 +2,17 @@
 
 As mudanças de cada versão do FlexBox Trainer.
 
+## [0.11.0] - 2026-11-28
+
+### Desafios
+- Gerador atualizado com a versão nova do Vitor: as cores saem de uma paleta fixa de 30 cores. O fundo sorteia uma delas, e cada componente fica com uma cor diferente da do componente onde está. Antes, cada cor era sorteada canal a canal.
+- Os códigos de todos os níveis, inclusive os do difícil, passam a gerar outras imagens, e o histórico recomeça; o gráfico da evolução continua.
+
+### Login
+- Qualquer pessoa pode usar a extensão. Para corrigir a dinâmica, entre com o Google: o servidor corrige qualquer conta Gmail, inscrita ou não no torneio, e não aparece mais o aviso de e-mail fora do torneio.
+- Com o GitHub ou a Microsoft, dá para gerar desafios e treinar, mas a correção ainda não funciona, e a barra lateral avisa para sair e entrar com o Google.
+- A tela de entrada, o guia de primeiros passos, o README e o manual explicam isso.
+
 ## [0.10.0] - 2026-11-24
 
 ### Desafios
