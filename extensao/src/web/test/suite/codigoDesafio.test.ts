@@ -133,21 +133,21 @@ suite("Código do desafio", () => {
   });
 });
 
-// Tirada do gerador com os 8 layouts do Vitor, as cores do commit 162b3d6,
-// os quatro formatos, em que o MESA é paisagem (depois da 0.8.0), e os níveis
-// do commit bdc6f9e, em que o médio fica com até 14 componentes (depois da
-// 0.9.0; antes eram 26).
+// Tirada do gerador com os 8 layouts do Vitor, os quatro formatos, em que o
+// MESA é paisagem (depois da 0.8.0), os níveis do commit bdc6f9e, em que o
+// médio fica com até 14 componentes (depois da 0.9.0; antes eram 26), e a
+// paleta de 30 cores do commit ec53af2 (depois da 0.10.0).
 const ASSINATURA_MESA = {
-  fundo: "#6e9fd6",
+  fundo: "#ddff00",
   componentes: 14,
   primeiro: {
     id: 1,
     parentId: undefined,
-    x: 104,
-    y: 20,
-    width: 281,
-    height: 121,
-    color: "#cd1186",
+    x: 19,
+    y: 60,
+    width: 711,
+    height: 296,
+    color: "#44aa00",
     borderRadius: 0,
     shape: "rectangle",
   },

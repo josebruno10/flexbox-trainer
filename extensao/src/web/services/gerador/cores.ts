@@ -1,53 +1,55 @@
-import { Aleatorio, limitar } from "./sorteio";
+import { Aleatorio } from "./sorteio";
 
-export type Rgb = { r: number; g: number; b: number };
+// As 30 cores do gerador do Vitor (commit ec53af2), na ordem dele: cada
+// componente guarda a posição da sua cor nesta lista.
+export const PALETA = [
+  "#0000ff",
+  "#00ff00",
+  "#ff0011",
+  "#00ccff",
+  "#330011",
+  "#ffdd77",
+  "#ff11bb",
+  "#005511",
+  "#0044aa",
+  "#00ffbb",
+  "#ee99aa",
+  "#884400",
+  "#ddff00",
+  "#225566",
+  "#eeffee",
+  "#bb0044",
+  "#dd99ff",
+  "#44aa00",
+  "#8800bb",
+  "#ff8800",
+  "#882277",
+  "#88bb77",
+  "#887755",
+  "#ccccff",
+  "#888800",
+  "#0055ff",
+  "#0099ff",
+  "#001144",
+  "#00ffff",
+  "#222200",
+] as const;
 
-export function corAleatoria(aleatorio: Aleatorio): Rgb {
-  return {
-    r: Math.floor(aleatorio() * 256),
-    g: Math.floor(aleatorio() * 256),
-    b: Math.floor(aleatorio() * 256),
-  };
+/** A posição da cor na PALETA. */
+export type Cor = number;
+
+export function corAleatoria(aleatorio: Aleatorio): Cor {
+  return Math.floor(aleatorio() * PALETA.length);
 }
 
-// Cor do filho a partir da do pai: soma de 75 a 179 em cada canal e, se os
-// canais ficarem próximos demais (menos de 40 entre cada par, para mais ou
-// para menos, como no script desde o commit 162b3d6), desloca um deles para
-// fugir do cinza. Como
-// no original, o canal deslocado depende do canal mais forte do pai: com o
-// vermelho, o verde ou o azul; com o verde, o azul; com o azul, o vermelho ou
-// o verde.
-export function corDerivada(aleatorio: Aleatorio, pai: Rgb): Rgb {
-  const canal = (valor: number) =>
-    Math.abs(Math.floor(aleatorio() * 105) + valor + 75) % 255;
-  const cor = { r: canal(pai.r), g: canal(pai.g), b: canal(pai.b) };
-
-  if (
-    Math.abs(cor.r - cor.g) < 40 &&
-    Math.abs(cor.r - cor.b) < 40 &&
-    Math.abs(cor.g - cor.b) < 40
-  ) {
-    const sorteio =
-      pai.r >= pai.b && pai.r >= pai.g
-        ? aleatorio() * 2 + 1
-        : pai.g >= pai.r && pai.g >= pai.b
-          ? aleatorio() * 2 + 2
-          : aleatorio() * 2;
-
-    if (sorteio < 1) {
-      cor.r = (cor.r + 100) % 255;
-    } else if (sorteio < 2) {
-      cor.g = (cor.g + 100) % 255;
-    } else {
-      cor.b = (cor.b + 100) % 255;
-    }
-  }
-
-  return cor;
+// Cor do filho a partir da do pai: anda de 1 a 29 posições na paleta, e assim
+// nunca repete a cor do pai.
+export function corDerivada(aleatorio: Aleatorio, pai: Cor): Cor {
+  return (
+    (Math.floor(aleatorio() * (PALETA.length - 1)) + pai + 1) % PALETA.length
+  );
 }
 
-export function rgbParaHex({ r, g, b }: Rgb): string {
-  return `#${[r, g, b]
-    .map((canal) => limitar(Math.round(canal), 0, 255).toString(16).padStart(2, "0"))
-    .join("")}`;
+export function corParaHex(cor: Cor): string {
+  return PALETA[cor];
 }

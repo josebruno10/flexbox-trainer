@@ -11,8 +11,9 @@ import {
 // A resposta de corrigir-formas de um desafio fácil, como o servidor mandou
 // (a página tinha só o fundo branco). Ela veio do TSQR, com 11 componentes,
 // antes dos 8 layouts do gerador. Desde que o fácil fica com 7 componentes,
-// ela é a do ACAE: a cor do fundo é a dele (era #1930f8), e as formas não
-// encontradas e a nota máxima são as de 7 componentes (eram 11 e 12).
+// ela é a do ACAE: a cor do fundo é a dele (era #1930f8, e #8bf9c1 antes da
+// paleta de 30 cores), e as formas não encontradas e a nota máxima são as de
+// 7 componentes (eram 11 e 12).
 const RESPOSTA_ACAE = {
   message: "Correção por formas concluída.",
   pontuacao: { "81_74_800x800": { pontuacao_total: 0.8, pontuacao_maxima: 8, percentual: 10 } },
@@ -30,7 +31,7 @@ const RESPOSTA_ACAE = {
           forma_correta: true,
           distancia_px: 0,
           cliente_forma: { id: "forma_1", tipo: "quadrado", x: 400, y: 400, width: 800, height: 800, cor: "#ffffff" },
-          gabarito_forma: { x: 400, y: 400, id: "gab_6", cor: "#8bf9c1", width: 800, height: 800, label_cor: "Verde" },
+          gabarito_forma: { x: 400, y: 400, id: "gab_6", cor: "#dd99ff", width: 800, height: 800, label_cor: "Verde" },
         },
       ],
       extras: [],
@@ -60,7 +61,7 @@ suite("Detalhes da nota", () => {
     assert.deepStrictEqual(detalhes.componentes[0], {
       componente: "fundo",
       pontos: 0.8,
-      problemas: [{ tipo: "cor", sua: "#ffffff", esperada: "#8bf9c1" }],
+      problemas: [{ tipo: "cor", sua: "#ffffff", esperada: "#dd99ff" }],
     });
     for (const item of detalhes.componentes.slice(1)) {
       assert.deepStrictEqual(item.problemas, [{ tipo: "faltando" }], `#${item.componente}`);
@@ -69,17 +70,17 @@ suite("Detalhes da nota", () => {
   });
 
   test("separa blocos da mesma cor pela posição e diz quanto e para onde mexer", () => {
-    // No ACAE, os blocos de 2 a 5 têm a mesma cor, um embaixo do outro.
+    // No ACAE, os blocos 1, 2 e 7 têm a mesma cor.
     const desafio = criarDesafioPorCodigo("ACAE");
-    const gabarito3 = formaDoBloco("ACAE", 3);
-    const pagina3 = formaDoBloco("ACAE", 3, { x: 12, y: -4 });
+    const gabarito2 = formaDoBloco("ACAE", 2);
+    const pagina2 = formaDoBloco("ACAE", 2, { x: 12, y: -4 });
     const gabarito7 = formaDoBloco("ACAE", 7, { width: -1 });
     const pagina7 = { ...formaDoBloco("ACAE", 7, { width: -20 }), cor: "#000000" };
     const resposta = {
       detalhes: [
         {
           pares: [
-            { pontos: 0.9, status: "0.90 pts (tam:1.00, dist:0.75, cor:1.00)", forma_correta: true, gabarito_forma: gabarito3, cliente_forma: pagina3 },
+            { pontos: 0.9, status: "0.90 pts (tam:1.00, dist:0.75, cor:1.00)", forma_correta: true, gabarito_forma: gabarito2, cliente_forma: pagina2 },
             { pontos: 0.5, status: "0.50 pts (tam:0.88, dist:1.00, cor:0.00)", forma_correta: true, gabarito_forma: gabarito7, cliente_forma: pagina7 },
           ],
           extras: [0],
@@ -94,8 +95,8 @@ suite("Detalhes da nota", () => {
     const detalhes = ligarAosComponentes(desafio, lerDetalhesDoServidor(resposta, formas)!);
     const porId = new Map(detalhes.componentes.map((item) => [item.componente, item]));
 
-    assert.deepStrictEqual(porId.get(3)?.problemas, [{ tipo: "posicao", dx: 12, dy: -4 }]);
-    assert.deepStrictEqual(porId.get(2)?.problemas, [{ tipo: "faltando" }]);
+    assert.deepStrictEqual(porId.get(2)?.problemas, [{ tipo: "posicao", dx: 12, dy: -4 }]);
+    assert.deepStrictEqual(porId.get(1)?.problemas, [{ tipo: "faltando" }]);
     assert.deepStrictEqual(porId.get(4)?.problemas, [{ tipo: "faltando" }]);
     const bloco7 = desafio.blocks.find((bloco) => bloco.id === 7)!;
     assert.deepStrictEqual(porId.get(7)?.problemas, [
@@ -108,9 +109,9 @@ suite("Detalhes da nota", () => {
     ]);
     assert.deepStrictEqual(detalhes.aMais, [{ x: 50, y: 50, width: 30, height: 30, cor: "#ff0000" }]);
 
-    // Os que mais tiram pontos vêm primeiro: os que faltam, depois o 7 e o 3.
+    // Os que mais tiram pontos vêm primeiro: os que faltam, depois o 7 e o 2.
     const ordem = paraCorrigir(detalhes).map((item) => item.componente);
-    assert.deepStrictEqual(ordem.slice(-2), [7, 3]);
+    assert.deepStrictEqual(ordem.slice(-2), [7, 2]);
     assert.strictEqual(
       descreverProblema({ tipo: "posicao", dx: 12, dy: -4 }),
       "fora do lugar: 12 px à direita e 4 px acima",

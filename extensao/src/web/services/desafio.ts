@@ -2,7 +2,7 @@ import { Desafio, Nivel, Tamanho } from "../types";
 import { TAMANHO_DO_FORMATO, formatoDoCodigo } from "../formatos";
 import { nivelDoCodigo } from "../niveis";
 import { aleatorioDoCodigo, sortearCodigo } from "./codigoDesafio";
-import { corAleatoria, rgbParaHex } from "./gerador/cores";
+import { corAleatoria, corParaHex } from "./gerador/cores";
 import { LIMITE_DE_COMPONENTES, tirarOsMenores } from "./gerador/dificuldade";
 import {
   ContextoGeracao,
@@ -94,7 +94,7 @@ export function gerarImagemCompleta(
     const regiao: Regiao = {
       area: faixa.area,
       parentId: undefined,
-      rgb: corFundo,
+      cor: corFundo,
       count: 0,
       cortado: true,
     };
@@ -105,7 +105,7 @@ export function gerarImagemCompleta(
     challengeId: criarIdDesafio(aleatorio),
     width: largura,
     height: altura,
-    backgroundColor: rgbParaHex(corFundo),
+    backgroundColor: corParaHex(corFundo),
     nivel,
     blocks: contexto.blocks,
   };

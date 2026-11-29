@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { ehNivel, nivelDoCodigo } from "../niveis";
+import { ehNivel } from "../niveis";
 import { Nivel } from "../types";
 import { diaLocal, normalizarCodigo } from "./codigoDesafio";
 
@@ -47,10 +47,9 @@ const LIMITE_DIAS = 60;
 // Cada vez que o gerador muda, os códigos antigos passam a dar outras imagens,
 // e o histórico vai para outra chave, sem misturar notas de imagens diferentes
 // no mesmo código: a 0.5.0 deu o "historico2", os 8 layouts e os formatos, o
-// "historico3", e os níveis por quantidade de componentes, o "historico4".
-// Desta vez o difícil não mudou, e os registros dele passam para o novo.
-const HISTORICO = "historico4";
-const HISTORICO_ANTERIOR = "historico3";
+// "historico3", os níveis por quantidade de componentes, o "historico4", e a
+// paleta de 30 cores, que mudou as imagens de todos os níveis, o "historico5".
+const HISTORICO = "historico5";
 
 export class HistoricoDesafios {
   public constructor(private readonly armazenamento: vscode.Memento) {}
@@ -60,9 +59,7 @@ export class HistoricoDesafios {
     if (!dono) {
       return [];
     }
-    const registros =
-      this.armazenamento.get<unknown>(chave(dono, HISTORICO)) ??
-      this.dificeisDoHistoricoAnterior(dono);
+    const registros = this.armazenamento.get<unknown>(chave(dono, HISTORICO));
     return Array.isArray(registros) ? registros.filter(ehRegistro) : [];
   }
 
@@ -127,20 +124,6 @@ export class HistoricoDesafios {
     );
   }
 
-  // Até o primeiro registro no histórico novo, valem os difíceis do anterior:
-  // só o fácil e o médio mudaram de imagem.
-  private dificeisDoHistoricoAnterior(dono: string): unknown[] {
-    const anteriores = this.armazenamento.get<unknown>(
-      chave(dono, HISTORICO_ANTERIOR),
-    );
-    return Array.isArray(anteriores)
-      ? anteriores.filter(
-          (registro) =>
-            ehRegistro(registro) && nivelDoCodigo(registro.codigo) === "dificil",
-        )
-      : [];
-  }
-
   // Guarda os últimos LIMITE_DIAS dias de cada nível.
   private async registrarNoDia(dono: string, nota: NotaDoDia): Promise<void> {
     const dias = this.evolucao(dono);
@@ -169,7 +152,6 @@ export function chavesDoAluno(dono: string): string[] {
     chave(dono, "evolucao"),
   ];
 }
-
 
 function chave(dono: string, nome: string): string {
   return `flexboxTrainer.${nome}|${dono.trim().toLowerCase()}`;

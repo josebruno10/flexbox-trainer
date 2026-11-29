@@ -1,5 +1,5 @@
 import { Bloco } from "../../types";
-import { Rgb, corDerivada, rgbParaHex } from "./cores";
+import { Cor, corDerivada, corParaHex } from "./cores";
 import { Medidas } from "./medidas";
 import {
   Retangulo,
@@ -40,7 +40,7 @@ export type Regiao = {
   parentId: number | undefined;
   // A cor de onde saem as dos filhos: a do próprio bloco ou, numa parte de
   // corte, a do bloco visível mais próximo (ou a do fundo).
-  rgb: Rgb;
+  cor: Cor;
   // Profundidade de cortes; filhos de padrões internos recomeçam em 0.
   count: number;
   cortado: boolean;
@@ -224,7 +224,7 @@ function adicionarPadraoInterno(
     tipo = (inteiroAleatorio(aleatorio, 0, 2) + 3) % 4;
   }
 
-  const rgb = corDerivada(aleatorio, pai.rgb);
+  const cor = corDerivada(aleatorio, pai.cor);
   const [areas, forma]: [Retangulo[], Forma] =
     tipo === 0
       ? [[retanguloComum(aleatorio, area)], "rectangle"]
@@ -239,7 +239,7 @@ function adicionarPadraoInterno(
     const bloco = adicionarBloco(
       contexto,
       areaFilho,
-      rgb,
+      cor,
       pai.parentId,
       forma,
       grupo,
@@ -248,7 +248,7 @@ function adicionarPadraoInterno(
     if (continuarDividindo) {
       processarRegiao(
         contexto,
-        { area: bloco, parentId: bloco.id, rgb, count: 0, cortado: false },
+        { area: bloco, parentId: bloco.id, cor, count: 0, cortado: false },
         null,
       );
     }
@@ -258,7 +258,7 @@ function adicionarPadraoInterno(
 function adicionarBloco(
   contexto: ContextoGeracao,
   area: Retangulo,
-  rgb: Rgb,
+  cor: Cor,
   parentId: number | undefined,
   shape: Forma,
   grupo: number,
@@ -280,7 +280,7 @@ function adicionarBloco(
     y,
     width,
     height,
-    color: rgbParaHex(rgb),
+    color: corParaHex(cor),
     borderRadius: shape === "circle" ? width / 2 : 0,
     shape,
   };
