@@ -2,7 +2,7 @@
 
 As mudanças de cada versão do FlexBox Trainer.
 
-## [Não lançado]
+## [0.12.0] - 2026-12-11
 
 ### Progresso
 - Gerar e verificar não gravam mais nada no servidor, como o professor pediu: antes, o primeiro **Verificar** de cada desafio criava sozinho uma dinâmica com o código dele, e quem gerasse e verificasse 100 desafios criava 100 dinâmicas. Agora o aluno gera e verifica à vontade e, quando acha um desafio de que gostou, clica em **⤒ Guardar no servidor**, embaixo do Verificar. A extensão pergunta antes de criar a dinâmica; daí em diante, cada Verificar salva o progresso nela, como antes.
