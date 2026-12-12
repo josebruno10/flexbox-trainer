@@ -71,6 +71,9 @@ suite("Interface do desafio", () => {
     const html = obterHtmlWebview(webview, vscode.Uri.parse("file:///extensao"), "Aluno");
 
     assert.ok(html.indexOf('id="botaoVerificar"') < html.indexOf('id="avisoSalvamento"'));
+    // O Guardar no servidor fica logo embaixo do aviso, escondido até a barra decidir.
+    assert.ok(html.indexOf('id="avisoSalvamento"') < html.indexOf('id="botaoGuardarDesafio"'));
+    assert.match(html, /id="botaoGuardarDesafio"[^>]*hidden/);
     assert.ok(html.includes("Cada verificação salva o seu progresso no servidor."));
     // Sem o desafio do dia: o mesmo desafio para todos é só passar o código.
     assert.ok(!html.includes("botaoDesafioDia"));

@@ -28,7 +28,8 @@ export type ProgressoGuia = {
  */
 export type EstadoDoSalvamento = {
   torneio: boolean;
-  estado: "aguardando" | "salvando" | "salvo" | "falhou";
+  // naoGuardado: o aluno ainda não guardou o desafio, e Verificar não salva.
+  estado: "aguardando" | "naoGuardado" | "salvando" | "salvo" | "falhou";
   instante?: number;
 };
 

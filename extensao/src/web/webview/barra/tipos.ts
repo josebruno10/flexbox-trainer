@@ -40,7 +40,7 @@ export type HistoricoDesafiosRecebido = {
 
 export type SalvamentoRecebido = {
   torneio: boolean;
-  estado: "aguardando" | "salvando" | "salvo" | "falhou";
+  estado: "aguardando" | "naoGuardado" | "salvando" | "salvo" | "falhou";
   instante?: number;
 };
 

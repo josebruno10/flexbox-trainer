@@ -52,6 +52,7 @@ export function criarControlador(partes: PartesDoControlador): ControladorDaBarr
     copiarCodigo: () => void provedor.copiarCodigo(),
     copiar: (texto) => void vscode.env.clipboard.writeText(texto),
     puxarProgresso: (codigo) => void provedor.puxarProgresso(codigo),
+    guardarDesafio: () => void provedor.salvarProgresso(),
     abrirPainelGabarito: () => provedor.abrirPainelGabarito(),
     verExtensoesIa: () => void provedor.verExtensoesIa(),
     criarArquivos: () => void provedor.criarArquivosDeTreino(),

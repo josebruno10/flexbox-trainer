@@ -2,6 +2,20 @@
 
 As mudanças de cada versão do FlexBox Trainer.
 
+## [Não lançado]
+
+### Progresso
+- Gerar e verificar não gravam mais nada no servidor, como o professor pediu: antes, o primeiro **Verificar** de cada desafio criava sozinho uma dinâmica com o código dele, e quem gerasse e verificasse 100 desafios criava 100 dinâmicas. Agora o aluno gera e verifica à vontade e, quando acha um desafio de que gostou, clica em **⤒ Guardar no servidor**, embaixo do Verificar. A extensão pergunta antes de criar a dinâmica; daí em diante, cada Verificar salva o progresso nela, como antes.
+- Embaixo do Verificar, um desafio que não foi guardado mostra **Este desafio não está no servidor.** e o botão para guardar.
+- Para quem não está no torneio, a mesma linha diz **Só quem está no torneio guarda desafios no servidor.**, sem botão. Antes, ela ficava vazia, sem explicar por que não havia como guardar.
+- **Salvar Progresso no Servidor**, no menu **⋯**, também pergunta antes de guardar um desafio pela primeira vez.
+- Um desafio de tamanho livre passa a abrir em outro computador depois que quem o criou o guarda no servidor, e não mais depois do primeiro Verificar.
+
+### Correções
+- **Gerar novo desafio** perguntava se podia apagar o que o aluno escreveu a cada clique, mesmo sem nada escrito, quando o VS Code formatava ao salvar (`editor.formatOnSave`, com o Prettier ou o formatador do próprio VS Code): a base que a extensão grava voltava como `<meta charset="UTF-8" />` e `<body></body>`, e a diferença contava como trabalho do aluno. Agora a formatação não conta, e o aviso só aparece quando o `index.html` ou o `style.css` têm algo escrito.
+- Verificar em outro computador (no laboratório e em casa, por exemplo) travava com "O evento … já tem um gabarito 800x800 que não foi criado por esta extensão": o registro do gabarito que a extensão criou na dinâmica de treino fica só no computador onde ele foi criado. Agora a extensão pergunta, uma vez por tamanho em cada computador, se pode substituir aquele gabarito; sem a confirmação, nada é enviado, como antes. A extensão nunca exclui nada do servidor.
+- Uma conta Gmail fora do torneio não verificava ("Não foi possível identificar seu usuário e sua equipe no servidor"), embora a 0.11.0 dissesse que o servidor corrige qualquer conta Gmail: a extensão exigia o aluno e a equipe do torneio antes de pedir a correção. Agora, sem equipe, ela pede a correção com equipe e aluno 0, e o servidor corrige normalmente, sem guardar a nota nem registrar a correção. Quem está no torneio continua mandando os próprios IDs.
+
 ## [0.11.0] - 2026-11-28
 
 ### Desafios

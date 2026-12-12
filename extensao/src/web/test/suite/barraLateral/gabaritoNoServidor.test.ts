@@ -74,6 +74,32 @@ suite("Barra lateral: gabarito no servidor", () => {
     );
   });
 
+  test("uma conta fora das equipes do torneio também pede a correção, sem aluno e equipe", async () => {
+    mockarConfiguracaoServidorValida();
+    let corpoCorrecao: Record<string, unknown> | undefined;
+    mockarServidor({
+      "GET /tipo-dinamica/treino/gabaritos": () => json([]),
+      "POST /tipo-dinamica/treino/gabarito": () => json({ cod: 93 }),
+      [`GET /medidas-gabarito?gabarito=${NOME_GABARITO}`]: () => json({}),
+      "POST /tipo-dinamica/treino/corrigir-formas": (init) => {
+        corpoCorrecao = JSON.parse(String(init?.body));
+        return json({ pontuacao: 55 });
+      },
+    });
+    const provedor = criarProvedorParaTeste([], { registro: criarRegistroFalso(), teamId: 0 });
+    const interno = prepararVerificacao(provedor, 213);
+
+    await interno.verificarTentativaAtual(
+      interno.tentativa.desafio!.challengeId,
+      FORMAS,
+    );
+
+    assert.strictEqual(interno.tentativa.avaliacao?.precision, 55);
+    assert.strictEqual(corpoCorrecao?.time_id, 0);
+    assert.strictEqual(corpoCorrecao?.integrante_id, 0);
+    assert.strictEqual(corpoCorrecao?.salvar_pontuacao, false);
+  });
+
   test("reaproveita o gabarito já enviado para o mesmo desafio", async () => {
     mockarConfiguracaoServidorValida();
     const requisicoes = mockarServidor({
@@ -228,8 +254,13 @@ suite("Barra lateral: gabarito no servidor", () => {
     );
   });
 
-  test("não envia nada quando o evento já tem um gabarito do mesmo tamanho de outra origem", async () => {
+  test("sem confirmar, não substitui o gabarito do mesmo tamanho que este computador não criou", async () => {
     mockarConfiguracaoServidorValida();
+    const perguntas: string[] = [];
+    vscode.window.showWarningMessage = (async (mensagem: string) => {
+      perguntas.push(mensagem);
+      return undefined;
+    }) as typeof vscode.window.showWarningMessage;
     const requisicoes = mockarServidor({
       "GET /tipo-dinamica/treino/gabaritos": () =>
         json([{ cod: 5, url: `https://api.teste.com/gabaritos/${NOME_GABARITO}` }]),
@@ -245,12 +276,49 @@ suite("Barra lateral: gabarito no servidor", () => {
     assert.strictEqual(interno.tentativa.avaliacao?.source, "gabarito-error");
     assert.match(
       interno.tentativa.avaliacao?.error || "",
-      /não foi criado por esta extensão/,
+      /não foi criado por esta extensão neste computador/,
     );
+    assert.deepStrictEqual(perguntas, ['Substituir o gabarito 800x800 da dinâmica "treino"?']);
     assert.deepStrictEqual(
       requisicoes.map((requisicao) => requisicao.metodo),
       ["GET"],
     );
+  });
+
+  test("com a confirmação, substitui o gabarito criado em outro computador e corrige", async () => {
+    // O aluno já verificou esse tamanho no laboratório; em casa, o registro
+    // deste computador não tem o gabarito.
+    mockarConfiguracaoServidorValida();
+    vscode.window.showWarningMessage = (async () =>
+      "Substituir") as typeof vscode.window.showWarningMessage;
+    const requisicoes = mockarServidor({
+      "GET /tipo-dinamica/treino/gabaritos": () =>
+        json([{ cod: 5, url: `https://api.teste.com/gabaritos/${NOME_GABARITO}` }]),
+      "PUT /tipo-dinamica/gabarito/5": () => json({ message: "ok" }),
+      [`GET /medidas-gabarito?gabarito=${NOME_GABARITO}`]: () => json({}),
+      "POST /tipo-dinamica/treino/corrigir-formas": () => json({ pontuacao: 61 }),
+    });
+    const registro = criarRegistroFalso();
+    const provedor = criarProvedorParaTeste([], { registro });
+    const interno = prepararVerificacao(provedor, 211);
+
+    await interno.verificarTentativaAtual(
+      interno.tentativa.desafio!.challengeId,
+      FORMAS,
+    );
+
+    assert.strictEqual(interno.tentativa.avaliacao?.precision, 61);
+    assert.ok(
+      requisicoes.some(
+        (requisicao) =>
+          requisicao.metodo === "PUT" && requisicao.caminho === "/tipo-dinamica/gabarito/5",
+      ),
+    );
+    // Daí em diante, este computador reconhece o gabarito e não pergunta mais.
+    assert.deepStrictEqual(registro.get(CHAVE_REGISTRO), {
+      cod: 5,
+      challengeId: interno.tentativa.desafio!.challengeId,
+    });
   });
 
   test("recusa o envio quando não identifica o tamanho dos gabaritos do evento", async () => {

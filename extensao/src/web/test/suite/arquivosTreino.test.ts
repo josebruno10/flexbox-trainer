@@ -41,6 +41,30 @@ suite("Arquivos de treino", () => {
     assert.strictEqual(temTrabalhoDoAluno(resumo(modeloHtml(), cssAntigo)), false);
   });
 
+  test("a base reformatada ao salvar (Prettier, formatador do VS Code) não conta", () => {
+    // Como o formatar ao salvar deixa a base que a extensão grava.
+    const htmlFormatado = [
+      "<!DOCTYPE html>",
+      '<html lang="pt-BR">',
+      "  <head>",
+      "    <meta charset='UTF-8' />",
+      '    <link rel="stylesheet" href="style.css" />',
+      "  </head>",
+      "  <body></body>",
+      "</html>",
+      "",
+    ].join("\n");
+    const cssFormatado = "* { box-sizing: border-box; margin: 0; padding: 0 }\n";
+    assert.strictEqual(temTrabalhoDoAluno(resumo(htmlFormatado, cssFormatado)), false);
+    // Um elemento escrito pelo aluno continua contando.
+    assert.strictEqual(
+      temTrabalhoDoAluno(
+        resumo(htmlFormatado.replace("<body></body>", "<body><div></div></body>"), cssFormatado),
+      ),
+      true,
+    );
+  });
+
   test("arquivos vazios ou que não existem não contam", () => {
     assert.strictEqual(temTrabalhoDoAluno(criarResumoWorkspaceVazio()), false);
     assert.strictEqual(temTrabalhoDoAluno(resumo("", "  \n")), false);

@@ -38,6 +38,8 @@ export type ControladorDaBarra = {
   copiar(texto: string): void;
   // Com o código, puxa aquele desafio; sem, pergunta qual.
   puxarProgresso(codigo?: string): void;
+  // Guarda o desafio atual no servidor, depois de o aluno confirmar.
+  guardarDesafio(): void;
   abrirPainelGabarito(): void;
   verExtensoesIa(): void;
   criarArquivos(): void;
@@ -140,6 +142,9 @@ export function rotearMensagem(
           barra.puxarProgresso(codigo);
         }
       }
+      return;
+    case "guardarDesafio":
+      barra.guardarDesafio();
       return;
     case "abrirPainelGabarito":
       barra.abrirPainelGabarito();

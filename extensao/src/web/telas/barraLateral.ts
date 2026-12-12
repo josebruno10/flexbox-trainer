@@ -159,6 +159,7 @@ export function obterHtmlWebview(
       <button id="botaoVerificar" class="largo principal" disabled><span class="simbolo" id="simboloVerificar" aria-hidden="true">✓</span>${comAtalho("Verificar", "verificar")}</button>
     </div>
     <p class="salvamento" id="avisoSalvamento" data-estado="aguardando" role="status" hidden>Cada verificação salva o seu progresso no servidor.</p>
+    <button type="button" id="botaoGuardarDesafio" class="discreto guardar" title="Criar no servidor a dinâmica deste desafio e salvar seus arquivos nela. Os desafios que você não guardar ficam só neste computador." hidden>⤒ Guardar no servidor</button>
     <div class="nota resultado" id="notaResultado" hidden>
       <strong class="valor-nota" id="valorNota"></strong>
       <div class="barra-nota" aria-hidden="true"><span id="barraNota"></span></div>

@@ -41,12 +41,19 @@ import { pedirCodigo } from "./codigos";
 // O servidor só guarda conteúdo numa dinâmica com gabarito: antes de gravar,
 // a imagem do desafio vai como gabarito da dinâmica dele, se ainda faltar.
 //
+// Só o aluno escolhe quais desafios vão para o servidor, como o professor
+// pediu: gerar e verificar não criam nada lá, e o aluno gera à vontade até
+// achar um de que gostou. A dinâmica do desafio só é criada quando ele
+// confirma o Guardar no servidor; daí em diante, cada Verificar salva nela.
+// Sem isso, quem gerasse e verificasse 100 desafios criaria 100 dinâmicas.
+//
 // Salvar só grava numa dinâmica que a extensão criou para o aluno: uma com o
 // mesmo código, criada por outra pessoa, pode ser do torneio. A primeira
 // linha do HTML salvo leva o código do desafio; ao puxar, ela mostra que a
 // pasta foi gravada pela extensão e sai do arquivo.
 
 const CONTINUAR = "Continuar";
+const GUARDAR = "Guardar";
 const DIGITAR_CODIGO = "Digitar outro código…";
 
 /** O que salvar e puxar leem e fazem no provedor da barra lateral. */
@@ -75,7 +82,7 @@ export async function salvarProgresso(
 
 /**
  * Como o Salvar progresso, mas sem perguntar nem avisar: a cada Verificar,
- * para quem está no torneio. A barra lateral mostra embaixo do Verificar
+ * para quem está no torneio, só nos desafios que o aluno já guardou. A barra lateral mostra embaixo do Verificar
  * quando salvou. "recusado" e "falhou" dizem ao provedor para não tentar de novo
  * neste desafio, e não incomodar o aluno a cada verificação.
  */
@@ -88,8 +95,11 @@ export function salvarProgressoAutomatico(
 export type ResultadoDoSalvamento =
   // Gravou no servidor.
   | "salvo"
-  // Faltava algo da vez (sessão, desafio, imagem, arquivos, torneio).
+  // Faltava algo da vez (sessão, desafio, imagem, arquivos, torneio), ou o
+  // aluno não confirmou.
   | "ignorado"
+  // O aluno ainda não guardou o desafio: salvar sozinho não cria a dinâmica.
+  | "naoGuardado"
   // A dinâmica com o código não foi criada pela extensão para o aluno.
   | "recusado"
   // O servidor deu erro.
@@ -136,6 +146,15 @@ async function salvarNoServidor(
   const configuracao = configuracaoDoTorneio(contexto, "salvar", silencioso);
   if (!configuracao) {
     return "ignorado";
+  }
+
+  if (!contexto.progressos.criouADinamica(contexto.dono(), codigo)) {
+    if (silencioso) {
+      return "naoGuardado";
+    }
+    if (!(await confirmarGuardar(codigo))) {
+      return "ignorado";
+    }
   }
 
   const evento = dinamicaDoDesafio(codigo);
@@ -347,6 +366,25 @@ async function escolherCodigo(salvos: string[]): Promise<string | undefined> {
     },
   );
   return escolha?.label === DIGITAR_CODIGO ? digitar() : escolha?.label;
+}
+
+// Guardar cria uma dinâmica no servidor com o código do desafio: o aluno
+// confirma uma vez por desafio.
+async function confirmarGuardar(codigo: string): Promise<boolean> {
+  const escolha = await vscode.window.showWarningMessage(
+    `Guardar o desafio ${codigo} no servidor?`,
+    {
+      modal: true,
+      detail:
+        "A extensão cria no servidor uma dinâmica com o código dele e salva " +
+        "nela o seu index.html e o style.css. Daí em diante, cada Verificar " +
+        "salva de novo, e você pode continuar em outro computador. Guarde só " +
+        "o desafio que você vai fazer: os outros você gera e verifica à " +
+        "vontade, sem gravar nada no servidor.",
+    },
+    GUARDAR,
+  );
+  return escolha === GUARDAR;
 }
 
 async function confirmarContinuar(codigo: string): Promise<boolean> {

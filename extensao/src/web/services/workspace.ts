@@ -67,22 +67,35 @@ export function modeloCss(): string {
 /**
  * Se os arquivos têm algo além da base (o que o aluno escreveu). Comentários
  * e espaços não contam, então a base de qualquer tamanho de gabarito vale.
+ * A formatação também não: com o formatar ao salvar ligado (o Prettier ou o
+ * formatador do VS Code), a base que a extensão grava volta como
+ * `<meta charset="UTF-8" />` e `<body></body>`, e o aviso de apagar o que o
+ * aluno escreveu apareceria a cada desafio novo, sem nada escrito.
  */
 export function temTrabalhoDoAluno(resumo: ResumoWorkspace): boolean {
-  const semComentarios = (texto: string) =>
-    texto
-      .replace(/<!--[\s\S]*?-->/g, "")
-      .replace(/\/\*[\s\S]*?\*\//g, "")
-      .replace(/\s+/g, "");
   const htmlMudou =
     resumo.temArquivoHtml &&
-    semComentarios(resumo.textoHtml) !== "" &&
-    semComentarios(resumo.textoHtml) !== semComentarios(modeloHtml());
+    semFormatacao(resumo.textoHtml) !== "" &&
+    semFormatacao(resumo.textoHtml) !== semFormatacao(modeloHtml());
   const cssMudou =
     resumo.temArquivoCss &&
-    semComentarios(resumo.textoCss) !== "" &&
-    semComentarios(resumo.textoCss) !== semComentarios(modeloCss());
+    semFormatacao(resumo.textoCss) !== "" &&
+    semFormatacao(resumo.textoCss) !== semFormatacao(modeloCss());
   return htmlMudou || cssMudou;
+}
+
+// O texto sem o que um formatador muda: comentários, espaços, a barra das
+// tags vazias (`<meta />`), o tipo de aspas, maiúsculas e o último `;` de
+// cada regra do CSS.
+function semFormatacao(texto: string): string {
+  return texto
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\s+/g, "")
+    .replace(/\/>/g, ">")
+    .replace(/'/g, '"')
+    .replace(/;}/g, "}")
+    .toLowerCase();
 }
 
 /** Volta index.html e style.css à base, para o desafio novo começar do zero. */

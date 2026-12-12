@@ -7,7 +7,12 @@ import { requisitarApi } from "./requisicao";
  * Garante que a imagem do desafio esteja cadastrada como gabarito no evento de
  * treino e devolve o código dele. O servidor nomeia o arquivo só por evento e
  * tamanho, então um segundo gabarito do mesmo tamanho sobrescreveria o
- * primeiro: só substitui (via PUT) o gabarito que a própria extensão criou.
+ * primeiro: só substitui (via PUT) o gabarito que a própria extensão criou
+ * neste computador ou, com a confirmação do aluno, um que ela não reconhece.
+ * O registro do que foi criado fica só no computador onde o gabarito foi
+ * criado: em outro computador (no laboratório e em casa, por exemplo), o
+ * gabarito da dinâmica de treino do aluno parece de outra origem, e sem a
+ * pergunta o Verificar daquele tamanho travaria para sempre.
  */
 export async function enviarGabaritoDeTreino(
   configuracao: ConfiguracaoServidor,
@@ -15,6 +20,9 @@ export async function enviarGabaritoDeTreino(
   largura: number,
   altura: number,
   codCriadoPelaExtensao: number | undefined,
+  // Pergunta ao aluno se pode substituir um gabarito que este computador
+  // não criou. Sem ela, nada é substituído.
+  confirmarSubstituicao?: () => Promise<boolean>,
 ): Promise<number> {
   const evento = configuracao.eventoTreino;
   const existentes = await listarGabaritos(configuracao, evento);
@@ -29,6 +37,8 @@ export async function enviarGabaritoDeTreino(
   const mesmoTamanho = existentes.filter((item) =>
     temTamanho(item, largura, altura),
   );
+  const codExistente =
+    mesmoTamanho.length === 1 ? extrairCodGabarito(mesmoTamanho[0]) : undefined;
   let cod: number | undefined;
 
   if (mesmoTamanho.length === 0) {
@@ -57,11 +67,11 @@ export async function enviarGabaritoDeTreino(
       throw new Error("O servidor não informou o código do gabarito cadastrado.");
     }
   } else if (
-    mesmoTamanho.length === 1 &&
-    codCriadoPelaExtensao !== undefined &&
-    extrairCodGabarito(mesmoTamanho[0]) === codCriadoPelaExtensao
+    codExistente !== undefined &&
+    (codExistente === codCriadoPelaExtensao ||
+      (confirmarSubstituicao !== undefined && (await confirmarSubstituicao())))
   ) {
-    cod = codCriadoPelaExtensao;
+    cod = codExistente;
     await requisitarApi(
       configuracao,
       "PUT",
@@ -72,7 +82,8 @@ export async function enviarGabaritoDeTreino(
   } else {
     throw new Error(
       `O evento "${evento}" já tem um gabarito ${largura}x${altura} que não ` +
-        "foi criado por esta extensão. Para não sobrescrevê-lo, nada foi enviado.",
+        "foi criado por esta extensão neste computador. Para não sobrescrevê-lo, " +
+        "nada foi enviado.",
     );
   }
 

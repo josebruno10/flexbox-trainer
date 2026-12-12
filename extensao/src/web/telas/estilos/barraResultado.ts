@@ -29,6 +29,10 @@ export const ESTILOS_BARRA_RESULTADO = `
       color: var(--erro);
     }
 
+    button.guardar {
+      margin-top: 6px;
+    }
+
     .simbolo {
       display: inline-block;
       font-size: 14px;

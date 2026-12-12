@@ -212,6 +212,7 @@ export type MensagemRecebidaBarraLateral =
   | { type: "copiarCodigo" }
   | { type: "copiar"; texto?: unknown }
   | { type: "puxarProgresso"; codigo?: unknown }
+  | { type: "guardarDesafio" }
   | { type: "logout" };
 
 /** A nota do desafio atual, mostrada na aba do gabarito ao lado do Verificar. */

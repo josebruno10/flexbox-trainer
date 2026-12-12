@@ -7,6 +7,7 @@ import {
   botaoCodigo,
   botaoCriarArquivos,
   botaoEncerrarDesafio,
+  botaoGuardarDesafio,
   botaoNovoDesafio,
   botaoPorCodigo,
   botaoPuxarProgresso,
@@ -39,6 +40,12 @@ export function ligarAcoes(): void {
 
   botaoPuxarProgresso.addEventListener("click", () => {
     vscode.postMessage({ type: "puxarProgresso" });
+  });
+
+  // Só aqui (ou pelo menu) o desafio vai para o servidor; a extensão pede
+  // confirmação.
+  botaoGuardarDesafio.addEventListener("click", () => {
+    vscode.postMessage({ type: "guardarDesafio" });
   });
 
   botaoRefazer.addEventListener("click", () => {

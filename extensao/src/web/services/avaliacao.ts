@@ -7,6 +7,7 @@ import {
 import { corrigirFormas } from "./servidor/correcao";
 import { dataUrlParaPng, enviarGabaritoDeTreino } from "./servidor/gabaritos";
 import { ErroHttp } from "./http";
+import { log } from "./logger";
 
 // Gabarito que esta instalação criou no evento de treino e o desafio que ele
 // representa agora.
@@ -21,6 +22,9 @@ export async function avaliarTentativa(
   registro: vscode.Memento,
   // Etapas que demoram, para a barra lateral mostrar o andamento.
   aoProgredir: (mensagem: string) => void = () => undefined,
+  // Pergunta se pode substituir um gabarito do evento de treino que esta
+  // instalação não criou (veja enviarGabaritoDeTreino).
+  confirmarSubstituicao?: () => Promise<boolean>,
 ): Promise<ResultadoAvaliacao> {
   if (!configuracao.apiBaseUrl) {
     return falha(
@@ -43,13 +47,6 @@ export async function avaliarTentativa(
         'Dinâmica de Treino" (ou preencha flexboxTrainer.eventoTreino). A ' +
         "extensão cadastra a imagem de cada desafio nela e nunca usa o " +
         "evento da competição.",
-    );
-  }
-
-  if (configuracao.userId <= 0 || configuracao.teamId <= 0) {
-    return falha(
-      "config-missing",
-      "Não foi possível identificar seu usuário e sua equipe no servidor.",
     );
   }
 
@@ -88,6 +85,11 @@ export async function avaliarTentativa(
           gabarito.width,
           gabarito.height,
           registrado?.cod,
+          confirmarSubstituicao &&
+            (() => {
+              aoProgredir("Esperando a sua confirmação…");
+              return confirmarSubstituicao();
+            }),
         );
       } catch (error) {
         if (error instanceof ErroHttp) {
@@ -115,6 +117,7 @@ export async function avaliarTentativa(
       tentativa.formas,
     );
   } catch (error) {
+    log.error("A verificação falhou no servidor", error);
     const message =
       error instanceof Error ? error.message : "Erro desconhecido";
     return {

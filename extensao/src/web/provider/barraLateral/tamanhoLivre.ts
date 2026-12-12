@@ -12,8 +12,8 @@ import { ConfiguracaoServidor, Desafio, Formato, Nivel, Tamanho } from "../../ty
 //
 // No formato livre, o aluno escolhe a largura e a altura antes de gerar, e o
 // desafio gerado não muda mais de tamanho. O código é de 4 letras, como os
-// outros, mas não guarda o tamanho: ele fica nesta instalação e, no primeiro
-// Verificar, vai para o servidor no gabarito da dinâmica do desafio
+// outros, mas não guarda o tamanho: ele fica nesta instalação e, quando o
+// aluno guarda o desafio no servidor, vai no gabarito da dinâmica dele
 // (gab_<código>_tam_<largura>x<altura>), como o progresso de qualquer
 // desafio. Quem abre o código em outro computador lê o tamanho de lá.
 //
@@ -76,8 +76,9 @@ export async function escolherDesafio(
       {
         modal: true,
         detail:
-          "Quem criou o desafio precisa verificá-lo uma vez: assim ele vai para " +
-          "o servidor, e o código passa a abrir em qualquer computador.",
+          "Quem criou o desafio precisa guardá-lo no servidor (Guardar no " +
+          "servidor, embaixo do Verificar): assim o código passa a abrir em " +
+          "qualquer computador.",
       },
     );
     return undefined;

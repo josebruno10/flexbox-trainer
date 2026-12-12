@@ -100,6 +100,11 @@ suite("Barra lateral: mensagens e comandos", () => {
     provedor.puxarProgresso = async (codigo?: string) => {
       puxados.push(codigo);
     };
+    let guardados = 0;
+    provedor.salvarProgresso = async () => {
+      guardados++;
+      return true;
+    };
     const barra = criarBarraFalsa();
     provedor.resolveWebviewView(barra.vista);
 
@@ -111,11 +116,14 @@ suite("Barra lateral: mensagens e comandos", () => {
       barra.receber({ type: "puxarProgresso", codigo: "mesa" });
       barra.receber({ type: "puxarProgresso", codigo: "nada disso" });
       barra.receber({ type: "puxarProgresso" });
+      barra.receber({ type: "guardarDesafio" });
       await new Promise((pronto) => setTimeout(pronto, 0));
 
       assert.deepStrictEqual(copiados, ["#1f6feb"]);
       // Um código inválido é ignorado; sem código, a extensão pergunta qual.
       assert.deepStrictEqual(puxados, ["MESA", undefined]);
+      // O Guardar no servidor da barra passa pela mesma confirmação do menu.
+      assert.strictEqual(guardados, 1);
     } finally {
       if (clipboardOriginal) {
         Object.defineProperty(vscode.env, "clipboard", clipboardOriginal);

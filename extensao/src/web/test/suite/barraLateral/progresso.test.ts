@@ -136,7 +136,8 @@ suite("Barra lateral: progresso no servidor", () => {
     assert.deepStrictEqual(lerMarcaDoDesafio("<main></main>"), { html: "<main></main>" });
   });
 
-  test("o primeiro salvamento cria a dinâmica do desafio, com o mesmo código", async () => {
+  test("guardar um desafio novo pede confirmação e cria a dinâmica, com o mesmo código", async () => {
+    respostaDoAviso = "Guardar";
     let criacao: URLSearchParams | undefined;
     let formulario: URLSearchParams | undefined;
     let imagem: unknown;
@@ -190,8 +191,40 @@ suite("Barra lateral: progresso no servidor", () => {
       style_conteudo: "main { display: flex; }",
     });
     assert.deepStrictEqual(progressos.listar(ALUNO), ["MESA"]);
+    assert.deepStrictEqual(avisos, ["Guardar o desafio MESA no servidor?"]);
     assert.match(informacoes[0], /desafio MESA salvo no servidor/);
     assert.deepStrictEqual(erros, []);
+  });
+
+  test("sem confirmar o Guardar, nada vai para o servidor", async () => {
+    const requisicoes = mockarServidor({});
+    const { provedor, interno, progressos } = provedorComArquivos(
+      arquivos("<main></main>", ""),
+    );
+    abrirDesafio(interno, "MESA");
+
+    assert.strictEqual(await provedor.salvarProgresso(), false);
+
+    assert.deepStrictEqual(avisos, ["Guardar o desafio MESA no servidor?"]);
+    assert.deepStrictEqual(requisicoes, []);
+    assert.deepStrictEqual(progressos.listar(ALUNO), []);
+    assert.deepStrictEqual([informacoes, erros], [[], []]);
+  });
+
+  test("um desafio já guardado salva sem perguntar de novo", async () => {
+    mockarServidor({
+      [BUSCAR]: EXISTE,
+      [GABARITOS]: COM_GABARITO,
+      [CRIAR_PASTA]: () => json({ code_pasta: PASTA }),
+      "POST /salvar-conteudo": () => json({}),
+    });
+    const { provedor, interno } = provedorComArquivos(arquivos("<main></main>", ""), {
+      salvos: ["MESA"],
+    });
+    abrirDesafio(interno, "MESA");
+
+    assert.strictEqual(await provedor.salvarProgresso(), true);
+    assert.deepStrictEqual(avisos, []);
   });
 
   test("salva de novo na dinâmica que criou, sem criar outra", async () => {
@@ -260,6 +293,7 @@ suite("Barra lateral: progresso no servidor", () => {
   });
 
   test("não grava numa dinâmica com o código que outra pessoa criou", async () => {
+    respostaDoAviso = "Guardar";
     const requisicoes = mockarServidor({ [BUSCAR]: EXISTE });
     const { provedor, interno, progressos } = provedorComArquivos(arquivos("<main></main>", ""));
     abrirDesafio(interno, "MESA");
@@ -267,7 +301,7 @@ suite("Barra lateral: progresso no servidor", () => {
     assert.strictEqual(await provedor.salvarProgresso(), false);
 
     assert.deepStrictEqual(rotas(requisicoes), [BUSCAR]);
-    assert.match(avisos[0], /Já existe no servidor uma dinâmica "mesa".*pode ser do torneio/);
+    assert.match(avisos[1], /Já existe no servidor uma dinâmica "mesa".*pode ser do torneio/);
     assert.deepStrictEqual(progressos.listar(ALUNO), []);
   });
 
@@ -437,25 +471,57 @@ suite("Barra lateral: progresso no servidor", () => {
     });
   });
 
-  test("salvar sozinho numa dinâmica alheia não avisa nem tenta de novo", async () => {
-    const requisicoes = mockarServidor({ [BUSCAR]: EXISTE });
+  test("um desafio que o aluno não guardou nunca vai sozinho para o servidor", async () => {
+    // Gerar e verificar 100 desafios não pode criar 100 dinâmicas.
+    const requisicoes = mockarServidor({});
     const { provedor, interno, progressos, mensagens } = provedorComArquivos(
       arquivos("<main></main>", ""),
     );
     abrirDesafio(interno, "MESA");
 
-    assert.strictEqual(await provedor.salvarSozinho(), "recusado");
-    assert.strictEqual(await provedor.salvarSozinho(), "ignorado");
-    // Embaixo do Verificar, o aluno vê que não salvou.
+    assert.strictEqual(await provedor.salvarSozinho(), "naoGuardado");
+    assert.strictEqual(await provedor.salvarSozinho(), "naoGuardado");
+    // Desde que o desafio começa, o aviso embaixo do Verificar diz que ele não
+    // está no servidor e mostra o Guardar.
+    interno.enviarEstado();
     assert.deepStrictEqual(ultimaMensagem(mensagens, "salvamento")?.payload, {
       torneio: true,
-      estado: "falhou",
+      estado: "naoGuardado",
     });
 
-    // Uma consulta só: a segunda nota nem chega ao servidor.
-    assert.deepStrictEqual(rotas(requisicoes), [BUSCAR]);
+    assert.deepStrictEqual(requisicoes, []);
     assert.deepStrictEqual([informacoes, avisos, erros], [[], [], []]);
     assert.deepStrictEqual(progressos.listar(ALUNO), []);
+  });
+
+  test("depois de guardar, o aviso embaixo do Verificar mostra quando salvou", async () => {
+    respostaDoAviso = "Guardar";
+    mockarServidor({
+      [BUSCAR]: NAO_EXISTE,
+      "POST /tipoDinamica": () => json({ message: "Dinâmica criada" }),
+      "GET /tipo-dinamica/mesa/status": () => json({ status: true }),
+      [GABARITOS]: COM_GABARITO,
+      [CRIAR_PASTA]: () => json({ code_pasta: PASTA }),
+      "POST /salvar-conteudo": () => json({}),
+    });
+    const { provedor, interno, mensagens } = provedorComArquivos(
+      arquivos("<main></main>", ""),
+    );
+    abrirDesafio(interno, "MESA");
+    interno.enviarEstado();
+    assert.deepStrictEqual(ultimaMensagem(mensagens, "salvamento")?.payload, {
+      torneio: true,
+      estado: "naoGuardado",
+    });
+
+    Date.now = () => 2_000;
+    assert.strictEqual(await provedor.salvarProgresso(), true);
+
+    assert.deepStrictEqual(ultimaMensagem(mensagens, "salvamento")?.payload, {
+      torneio: true,
+      estado: "salvo",
+      instante: 2_000,
+    });
   });
 
   test("um erro do servidor ao salvar sozinho fica no log, sem aviso", async () => {

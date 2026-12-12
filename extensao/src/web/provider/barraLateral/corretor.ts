@@ -8,6 +8,33 @@ import {
   ResultadoAvaliacao,
 } from "../../types";
 
+const SUBSTITUIR = "Substituir";
+
+// O gabarito deste tamanho na dinâmica de treino foi criado em outro
+// computador (ou antes de reinstalar o VS Code): só o aluno sabe se a
+// dinâmica é dele.
+async function confirmarSubstituicao(
+  evento: string,
+  largura: number,
+  altura: number,
+): Promise<boolean> {
+  const escolha = await vscode.window.showWarningMessage(
+    `Substituir o gabarito ${largura}x${altura} da dinâmica "${evento}"?`,
+    {
+      modal: true,
+      detail:
+        `A dinâmica "${evento}" já tem um gabarito desse tamanho, mas ele não ` +
+        "foi criado neste computador. Se ela é a sua dinâmica de treino e você " +
+        "já verificou em outro computador, ele é seu: substitua para verificar. " +
+        "Se ela não for a sua dinâmica de treino (um evento do torneio, por " +
+        "exemplo), cancele e troque em flexboxTrainer.eventoTreino. Esta " +
+        "pergunta aparece uma vez por tamanho em cada computador.",
+    },
+    SUBSTITUIR,
+  );
+  return escolha === SUBSTITUIR;
+}
+
 export type TentativaParaCorrigir = {
   challengeId: string;
   formas: FormaMedida[];
@@ -70,6 +97,12 @@ export class Corretor {
       configuracao,
       this.registroGabaritos,
       aoProgredir,
+      () =>
+        confirmarSubstituicao(
+          configuracao.eventoTreino,
+          tentativa.gabarito.width,
+          tentativa.gabarito.height,
+        ),
     );
     if (!aindaValida()) {
       return undefined;

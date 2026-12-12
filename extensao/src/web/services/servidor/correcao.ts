@@ -13,6 +13,10 @@ import {
 
 // A correção da página do aluno pela rota corrigir-formas.
 
+function estaNumaEquipe(configuracao: ConfiguracaoServidor): boolean {
+  return configuracao.userId > 0 && configuracao.teamId > 0;
+}
+
 export async function corrigirFormas(
   configuracao: ConfiguracaoServidor,
   gabaritoCod: number,
@@ -25,8 +29,13 @@ export async function corrigirFormas(
     "POST",
     `/tipo-dinamica/${encodeURIComponent(configuracao.eventoTreino)}/corrigir-formas`,
     JSON.stringify({
-      time_id: configuracao.teamId,
-      integrante_id: configuracao.userId,
+      // Quem não está numa equipe do torneio (uma conta Gmail qualquer) não
+      // tem aluno nem equipe no servidor: vai 0 nos dois (o servidor exige
+      // números inteiros e recusa null com HTTP 422), e o servidor decide. O
+      // ID do /auth/me dessas contas é o do Google, que não existe na tabela
+      // de alunos.
+      time_id: estaNumaEquipe(configuracao) ? configuracao.teamId : 0,
+      integrante_id: estaNumaEquipe(configuracao) ? configuracao.userId : 0,
       // A extensão oficial identifica cada envio assim ("vscode-<instante>").
       submissao_id: `flexbox-trainer-${Date.now()}`,
       // Treino não entra no ranking do torneio.

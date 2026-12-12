@@ -113,6 +113,9 @@ export const botaoVerificar = document.getElementById(
 export const avisoSalvamento = document.getElementById(
   "avisoSalvamento",
 ) as HTMLParagraphElement;
+export const botaoGuardarDesafio = document.getElementById(
+  "botaoGuardarDesafio",
+) as HTMLButtonElement;
 export const simboloVerificar = document.getElementById(
   "simboloVerificar",
 ) as HTMLSpanElement;
