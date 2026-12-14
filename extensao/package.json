@@ -17,6 +17,11 @@
   "engines": {
     "vscode": "^1.82.0"
   },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
   "categories": [
     "Education",
     "Other"
@@ -100,6 +105,14 @@
       {
         "command": "flexbox-trainer.criarArquivos",
         "title": "FlexBox Trainer: Criar index.html e style.css"
+      },
+      {
+        "command": "flexbox-trainer.criarPastaDeTreino",
+        "title": "FlexBox Trainer: Criar Pasta de Treino"
+      },
+      {
+        "command": "flexbox-trainer.escolherPastaDeTreino",
+        "title": "FlexBox Trainer: Criar Pasta de Treino em Outro Lugar…"
       },
       {
         "command": "flexbox-trainer.verExtensoesIa",
@@ -252,6 +265,12 @@
     "configuration": {
       "title": "FlexBox Trainer",
       "properties": {
+        "flexboxTrainer.pastaDeTreino": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Onde criar a pasta de treino quando o VS Code está sem pasta (o botão **Criar pasta de treino**). Vazio: a pasta `FlexBox Trainer` na sua pasta pessoal. Aceita um caminho completo ou começando por `~/`."
+        },
         "flexboxTrainer.authApiBaseUrl": {
           "type": "string",
           "default": "https://frontendteamscup.com.br/api",
@@ -344,7 +363,7 @@
           {
             "id": "entrar",
             "title": "Entre com a sua conta",
-            "description": "Qualquer pessoa pode usar. Para corrigir a dinâmica, entre com o Google (qualquer conta Gmail serve): com o GitHub ou a Microsoft, a correção ainda não funciona.\n[Abrir o FlexBox Trainer](command:flexbox-trainer.iniciar)",
+            "description": "Entre com o Google. Qualquer conta Gmail serve.\n[Abrir o FlexBox Trainer](command:flexbox-trainer.iniciar)",
             "media": {
               "image": {
                 "dark": "media/guia/entrar-escuro.png",
@@ -352,7 +371,7 @@
                 "hc": "media/guia/entrar-escuro.png",
                 "hcLight": "media/guia/entrar-claro.png"
               },
-              "altText": "A tela de entrada do FlexBox Trainer, com Google, GitHub e Microsoft"
+              "altText": "A tela de entrada do FlexBox Trainer, com o botão de entrar com o Google"
             },
             "completionEvents": [
               "onContext:flexboxTrainer.autenticado"
@@ -361,7 +380,7 @@
           {
             "id": "pasta",
             "title": "Abra uma pasta para treinar",
-            "description": "Pode ser uma pasta vazia: a extensão cria o index.html e o style.css.\n[Abrir pasta](command:workbench.action.files.openFolder)",
+            "description": "Sem pasta aberta, clique em Criar pasta de treino: a extensão cria a pasta FlexBox Trainer na sua pasta pessoal, com o index.html e o style.css. Se preferir, abra uma pasta sua, mesmo vazia.\n[Criar pasta de treino](command:flexbox-trainer.criarPastaDeTreino)\n[Abrir pasta](command:workbench.action.files.openFolder)",
             "media": {
               "image": {
                 "dark": "media/guia/pasta-escuro.png",
@@ -459,6 +478,8 @@
     "typecheck": "tsc --noEmit -p . --noUnusedLocals --noUnusedParameters",
     "run-in-browser": "vscode-test-web --browserType=chromium --extensionDevelopmentPath=. .",
     "test:e2e": "node scripts/e2e/atualizacao.mjs",
+    "instalar-local": "node scripts/instalar-local.mjs",
+    "prints": "node scripts/prints-guia.mjs",
     "vsix": "npx --yes @vscode/vsce@3 package --baseContentUrl https://github.com/josebruno10/flexbox-trainer/blob/HEAD/extensao --baseImagesUrl https://github.com/josebruno10/flexbox-trainer/raw/HEAD/extensao"
   },
   "devDependencies": {

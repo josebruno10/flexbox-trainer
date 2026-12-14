@@ -94,7 +94,7 @@ suite("Barra lateral: desafio novo", () => {
     assert.strictEqual(interno.tentativa.desafio, undefined);
   });
 
-  test("oferece abrir uma pasta quando não há onde criar index.html e style.css", async function () {
+  test("sem pasta aberta, oferece criar ou abrir uma pasta em vez de criar os arquivos", async function () {
     if (vscode.workspace.workspaceFolders?.length) {
       this.skip();
     }
@@ -110,8 +110,12 @@ suite("Barra lateral: desafio novo", () => {
 
     await provedor.criarArquivosDeTreino();
 
+    // No desktop a extensão sabe criar a pasta de treino; no navegador, não.
+    const noDesktop = vscode.env.uiKind === vscode.UIKind.Desktop;
     assert.deepStrictEqual(mostradas, [
-      "Abra uma pasta para criar index.html e style.css. [Abrir pasta]",
+      noDesktop
+        ? "Nenhuma pasta aberta. Crie a pasta de treino, com index.html e style.css, ou abra uma pasta. [Criar pasta de treino, Abrir pasta]"
+        : "Abra uma pasta para criar index.html e style.css. [Abrir pasta]",
     ]);
   });
 
@@ -124,6 +128,8 @@ suite("Barra lateral: desafio novo", () => {
       htmlPreview: "",
       temArquivoHtml: true,
       temArquivoCss: true,
+      temPasta: true,
+      podeCriarPasta: false,
     };
 
     function preparar(arquivos: ResumoWorkspace, resposta: string | undefined) {

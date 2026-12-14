@@ -100,7 +100,7 @@ suite("AuthService: login pelo site", () => {
       const url = new URL(String(input));
       consultas.push(`${url.pathname}${url.search}`);
       if (url.pathname.endsWith("/auth/me")) {
-        // Cenário real: o login pelo GitHub devolveu o ID do provedor.
+        // Cenário real: o login devolveu o ID do provedor.
         return respostaJson({
           id: 176078921,
           nome: "Aluno",
@@ -124,7 +124,6 @@ suite("AuthService: login pelo site", () => {
 
     assert.strictEqual(authService.getSessaoAtual()?.userId, 74);
     assert.strictEqual(authService.getSessaoAtual()?.teamId, 46);
-    assert.strictEqual(authService.getEstadoAtual().aviso, undefined);
     assert.deepStrictEqual(consultas, [
       "/api/auth/me",
       "/api/usuarios/por-email?email=aluno%40example.com",
@@ -163,9 +162,6 @@ suite("AuthService: login pelo site", () => {
     assert.strictEqual(authService.getSessaoAtual()?.teamId, 46);
     assert.deepStrictEqual(consultas, ["/api/auth/me", "/api/usuarios/por-email"]);
     assert.strictEqual(authService.getEstadoAtual().status, "authenticated");
-    // Pelo Google, o servidor corrige qualquer conta Gmail: sem aviso, mesmo
-    // fora do torneio.
-    assert.strictEqual(authService.getEstadoAtual().aviso, undefined);
     assert.strictEqual("podeCadastrar" in authService.getEstadoAtual(), false);
   });
 
@@ -230,7 +226,7 @@ suite("AuthService: login pelo site", () => {
     assert.strictEqual(authService.getAccessToken(), "token-api");
     assert.ok(storage.valor);
     assert.strictEqual(storage.valor?.includes("credencial-google"), false);
-    assert.strictEqual(authService.getSessaoAtual()?.tokenGmail, "gmail");
+    assert.strictEqual(authService.getSessaoAtual()?.provedor, "gmail");
   });
 
   test("rejeita state diferente antes de chamar o servidor", async () => {

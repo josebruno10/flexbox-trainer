@@ -5,7 +5,7 @@ Tudo sobre a extensão: instalação, uso, regras, comandos, configurações, pr
 <p align="center">
   <img src="imagens/barra-lateral.png" alt="Barra lateral com um desafio, as medidas de um componente, a página do aluno e a precisão de 87,42%" width="300">
   &nbsp;&nbsp;
-  <img src="imagens/login.png" alt="Tela de login com Google, GitHub e Microsoft" width="300">
+  <img src="imagens/login.png" alt="Tela de login com Google" width="300">
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@ Tudo sobre a extensão: instalação, uso, regras, comandos, configurações, pr
 ## Requisitos
 
 - VS Code 1.82 (agosto de 2023) ou mais novo.
-- Uma conta Gmail, para entrar pelo Google e corrigir a dinâmica. Sem ela, dá para entrar com o GitHub ou a Microsoft e treinar, mas não corrigir.
+- Uma conta Gmail, para entrar pelo Google e corrigir a dinâmica.
 - Internet: a extensão valida a sua conta no servidor do torneio ao abrir, e a correção também é feita lá.
 
 ## Instalar e abrir
@@ -39,7 +39,7 @@ Tudo sobre a extensão: instalação, uso, regras, comandos, configurações, pr
 ### Pela loja do VS Code (para treinar)
 
 1. No VS Code, abra **Extensões** (`Ctrl+Shift+X`), procure **FlexBox Trainer** e clique em **Instalar**. Ou, no terminal: `code --install-extension josebruno10.flexbox-trainer`. A página da extensão na loja é [esta](https://marketplace.visualstudio.com/items?itemName=josebruno10.flexbox-trainer).
-2. Abra uma pasta para treinar (**Arquivo → Abrir Pasta**). Pode ser uma pasta vazia: a extensão cria o `index.html` e o `style.css`.
+2. Abra uma pasta para treinar (**Arquivo → Abrir Pasta**). Pode ser uma pasta vazia: a extensão cria o `index.html` e o `style.css`. Sem pasta nenhuma, clique em **Criar pasta de treino** na barra lateral: a extensão cria a pasta `FlexBox Trainer` na sua pasta pessoal, com os dois arquivos, e a abre.
 
 Instalada pela loja, a extensão se atualiza sozinha, como as outras extensões do VS Code, e não mostra o aviso de versão nova do `.vsix`.
 
@@ -47,7 +47,7 @@ Instalada pela loja, a extensão se atualiza sozinha, como as outras extensões 
 
 1. Baixe o arquivo `.vsix` da versão mais nova, em [Releases](https://github.com/josebruno10/flexbox-trainer/releases/latest) (em **Assets**).
 2. No VS Code, abra **Extensões** (`Ctrl+Shift+X`), clique nos **⋯** do topo do painel e escolha **Instalar do VSIX...**. Ou, no terminal: `code --install-extension flexbox-trainer-0.12.0.vsix`.
-3. Abra uma pasta para treinar (**Arquivo → Abrir Pasta**). Pode ser uma pasta vazia: a extensão cria o `index.html` e o `style.css`.
+3. Abra uma pasta para treinar (**Arquivo → Abrir Pasta**). Pode ser uma pasta vazia: a extensão cria o `index.html` e o `style.css`. Sem pasta nenhuma, clique em **Criar pasta de treino** na barra lateral: a extensão cria a pasta `FlexBox Trainer` na sua pasta pessoal, com os dois arquivos, e a abre.
 
 Para atualizar, instale o `.vsix` novo do mesmo jeito. Uma vez por dia, a extensão confere no GitHub se saiu uma versão nova e avisa. No VS Code desktop, **Atualizar** baixa e instala a versão nova; depois, é só recarregar a janela. No VS Code pelo navegador, **Baixar** abre a página da versão. A consulta não envia nada seu. Na primeira vez que uma versão nova abre, a extensão avisa, com o link do que mudou.
 
@@ -70,15 +70,19 @@ Essa janela usa as extensões que você tem instaladas. Se alguma for de IA, voc
 
 Se você já tinha o projeto, rode `git pull` e, dentro de `extensao/`, `npm install` antes. Para gerar o `.vsix`, rode `npm run vsix` dentro de `extensao/`: ele empacota com os links do README apontando para a pasta `extensao/` no GitHub.
 
+Para ver uma mudança no seu VS Code de verdade (o que você usa no dia a dia), rode `npm run instalar-local` dentro de `extensao/`. Ele gera o `.vsix`, instala por cima da versão instalada (mesmo com o mesmo número de versão), confere que o pacote novo ficou no lugar e apaga o `.vsix`. Depois, rode **Developer: Reload Window** nas janelas abertas. Com `npm run instalar-local -- --abrir`, ele também abre uma janela nova do VS Code, sem pasta.
+
+Para refazer os prints da tela de entrada (`media/guia/entrar-*.png` e `docs/imagens/login.png`), rode `npm run prints`. Os prints que mostram um desafio (barra lateral e aba do gabarito) precisam de login e continuam sendo tirados à mão.
+
 ## Primeiro uso
 
 Na primeira vez que a extensão roda, ela abre o **guia de primeiros passos**, que mostra cada passo abaixo e marca o que você já fez. Para abri-lo de novo, use **FlexBox Trainer: Guia de Primeiros Passos** ou o menu **⋯** do topo da barra lateral.
 
 1. Clique no ícone do **FlexBox Trainer** na barra de atividades, à esquerda.
-2. Entre com **Google**, **GitHub** ou **Microsoft**. Qualquer pessoa pode usar a extensão, mas, para corrigir a dinâmica, entre com o **Google**: o servidor corrige qualquer conta Gmail, inscrita ou não no torneio. Com o GitHub ou a Microsoft, você gera desafios e treina, mas a correção ainda não funciona, e a barra lateral avisa em amarelo.
+2. Entre com o **Google**: o servidor corrige qualquer conta Gmail, inscrita ou não no torneio.
 
    Com o Google, o navegador abre direto na página de login; escolha a conta e, no fim, o VS Code volta sozinho para a frente, já com a sua conta. A aba do navegador mostra **Pronto!** e pode ser fechada. No VS Code pelo navegador, a volta é pelo endereço `vscode://`, e o navegador pede para abrir o VS Code.
-3. Clique em **Gerar novo desafio**. Se a pasta aberta ainda não tiver `index.html` e `style.css`, a extensão os cria com uma base mínima e os abre. Sem pasta aberta, ela oferece **Abrir pasta**.
+3. Clique em **Gerar novo desafio**. Se a pasta aberta ainda não tiver `index.html` e `style.css`, a extensão os cria com uma base mínima e os abre. Sem pasta aberta, ela oferece **Criar pasta de treino** (a pasta `FlexBox Trainer`, na sua pasta pessoal, já com os dois arquivos) ou **Abrir pasta**.
 4. Na primeira vez que clicar em **Verificar**, a extensão pergunta se pode criar a sua **dinâmica de treino**: um espaço só seu no servidor, onde ela guarda a imagem do desafio para corrigir. Clique em **Criar dinâmica de treino** e confirme o código sugerido. Isso acontece uma única vez.
 
 ## Como treinar
@@ -213,6 +217,8 @@ Abra a paleta com `Ctrl+Shift+P` e digite "FlexBox Trainer".
 | FlexBox Trainer: Atalhos e Abreviações Emmet | Abre, numa aba, os atalhos da extensão e do editor e as abreviações Emmet de HTML e CSS |
 | FlexBox Trainer: Abrir Gabarito em uma Aba | Abre a aba do gabarito |
 | FlexBox Trainer: Criar index.html e style.css | Cria na pasta aberta os arquivos que faltarem |
+| FlexBox Trainer: Criar Pasta de Treino | Sem pasta aberta, cria `FlexBox Trainer` na pasta pessoal (ou na da configuração `pastaDeTreino`), com `index.html` e `style.css`, e a abre |
+| FlexBox Trainer: Criar Pasta de Treino em Outro Lugar… | Pergunta onde criar a pasta `FlexBox Trainer`, cria com os dois arquivos e a abre |
 | FlexBox Trainer: Ver Extensões de IA Habilitadas | Mostra as extensões de IA que impedem começar e corrigir desafios e abre a página delas |
 | FlexBox Trainer: Criar Dinâmica de Treino | Cria a sua dinâmica de treino, se você não a criou no primeiro Verificar |
 | FlexBox Trainer: Usar Minha Dinâmica de Treino | Num computador novo, usa a dinâmica que você já criou em outro, sem criar outra |
@@ -246,6 +252,7 @@ Em **Arquivo → Preferências → Configurações**, aba **Usuário**, busque p
 | Configuração | Para que serve |
 |---|---|
 | `flexboxTrainer.eventoTreino` | Código da sua dinâmica de treino. É preenchido sozinho quando você cria a dinâmica |
+| `flexboxTrainer.pastaDeTreino` | Onde criar a pasta de treino quando o VS Code está sem pasta. Vazio: `FlexBox Trainer` na sua pasta pessoal. Aceita um caminho completo ou começando por `~/` |
 | `flexboxTrainer.modoDesenvolvedor` | Mostra ferramentas de teste. Deixe desligado para treinar |
 | `flexboxTrainer.temaCores` | Cores de destaque: Floresta (a padrão, em verdes), Campus (verde com toques de vermelho), Oceano, Noite, Violeta, Magenta, Pôr do sol, Grafite ou as do tema do VS Code. Muda só o degradê, o botão principal e os destaques; o resto segue o tema do VS Code |
 | `flexboxTrainer.apiBaseUrl`, `flexboxTrainer.authApiBaseUrl` | Endereço da API do torneio. Não precisa mudar |
@@ -260,17 +267,11 @@ Como no torneio, você só começa e corrige desafios sem elas. Clique em **Ver 
 **O meu desafio foi invalidado.**
 A barra lateral mostra o motivo: uma extensão de IA foi habilitada durante o desafio, ou o `index.html` ou o `style.css` foram alterados fora do editor. Veja [As regras do desafio](#as-regras-do-desafio). Gere um novo desafio e faça-o no editor, sem IA.
 
-**A barra lateral avisa que a correção da dinâmica não funciona.**
-Você entrou com o GitHub ou a Microsoft. Por enquanto, o servidor só corrige a dinâmica de quem entra com o Google. Clique em **Sair** e entre com o Google, com qualquer conta Gmail.
-
 **Ao apertar F5, apareceu "Select debugger" ou a tela "Run and Debug".**
 O VS Code não abriu a pasta certa. Use **Arquivo → Abrir Pasta** e escolha a pasta `flexbox-trainer`, a que tem `package.json`, `src` e `.vscode` dentro. Se aparecer o aviso de confiança, responda que confia nos autores.
 
 **A tarefa terminou com o código de saída 127.**
 O VS Code não encontrou o `npm`. Acontece quando o Node foi instalado pelo nvm e o VS Code foi aberto pelo menu. Abra o VS Code pelo terminal, de dentro da pasta do projeto, com `code .`.
-
-**O login do GitHub ou da Microsoft não abre.**
-Feche a janela de teste e abra de novo. Se continuar, confira em **Extensões** (busque `@builtin GitHub Authentication` ou `Microsoft Authentication`) se a extensão de login embutida está habilitada. No VS Code pelo navegador, o login da Microsoft não está disponível.
 
 **A minha página parece igual ao gabarito, mas a nota está baixa.**
 Confira se todos os elementos usam cor de fundo sólida e se as medidas batem exatamente; use os modos **Comparar** ou **Sobrepor à sua página** da aba do gabarito para ver as diferenças.
@@ -289,7 +290,7 @@ Dentro de `extensao/`, o código fica em `src/web` (a extensão roda no extensio
 
 | Pasta | Conteúdo |
 |---|---|
-| `auth/` | Login pelo Google (site externo), GitHub e Microsoft, e a sessão com o servidor: `authService.ts` coordena; as rotas do torneio, o perfil dos provedores e a leitura das respostas ficam em módulos ao lado. No desktop, o login com Google passa por um servidor só da máquina (`retornoLocal.ts`, em 127.0.0.1): o VS Code abre um endereço local, que ele não pede para confirmar, e o site devolve o login a esse servidor num formulário (POST), para o token não ficar no histórico do navegador |
+| `auth/` | Login pelo Google (site externo) e a sessão com o servidor: `authService.ts` coordena, com `sessaoNoServidor.ts` montando e atualizando a sessão; as rotas do torneio e a leitura das respostas ficam em módulos ao lado. No desktop, o login com Google passa por um servidor só da máquina (`retornoLocal.ts`, em 127.0.0.1): o VS Code abre um endereço local, que ele não pede para confirmar, e o site devolve o login a esse servidor num formulário (POST), para o token não ficar no histórico do navegador |
 | `provider/` | A barra lateral e a aba do gabarito. `provedorBarraLateral.ts` guarda o estado e coordena; as partes dele (verificação, correção, histórico, progresso no servidor, mensagens, regras do treino, conexão) ficam em `provider/barraLateral/` |
 | `services/` | Gerador de desafios, correção, dinâmica de treino, chamadas ao servidor e leitura dos arquivos. As rotas do servidor ficam em `services/servidor/` (pedidos, gabaritos, correção, dinâmica, conteúdo do aluno e conexão) e as partes do gerador em `services/gerador/` (sorteios, cores, padrões, regiões e níveis), com a entrada em `services/desafio.ts` |
 | `atalhos/` | Os atalhos da extensão (a mesma lista do `package.json`, conferida por um teste), os do editor e as abreviações Emmet, de onde saem os atalhos dos botões, a dica da barra lateral e a aba Atalhos. As abreviações da primeira lista foram conferidas num VS Code de verdade, e as que entraram depois, no mesmo Emmet que o VS Code usa; algumas que parecem óbvias (`fdc`, `fww`, `jcsa`, `jcse`, `ais`) não fazem o esperado |
@@ -335,7 +336,7 @@ O servidor é o mesmo da competição. Nunca exclua dados nele e evite testar à
 
 ## Créditos
 
-Desenvolvido por José Bruno, Kevyn Willian e Vitor Costa.
+Desenvolvido pelos alunos do 6º período do Técnico em Informática do IFMS Campus Três Lagoas (2026), José Bruno Neves Santos, Kevyn Willian Paulo Antunes de Souza e Vitor Costa da Maia.
 
 ## Licença
 

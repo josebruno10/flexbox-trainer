@@ -87,7 +87,7 @@ suite("Interface do desafio", () => {
     } as unknown as vscode.Webview;
     const extensao = vscode.Uri.parse("file:///extensao");
     const creditos =
-      '<p class="creditos">Desenvolvido por José Bruno, Kevyn Willian e Vitor Costa</p>';
+      '<p class="creditos">Desenvolvido pelos alunos do 6º período do Técnico em Informática do IFMS Campus Três Lagoas (2026), José Bruno Neves Santos, Kevyn Willian Paulo Antunes de Souza e Vitor Costa da Maia</p>';
 
     for (const html of [
       obterHtmlWebview(webview, extensao, "Aluno"),
@@ -100,7 +100,7 @@ suite("Interface do desafio", () => {
     }
   });
 
-  test("mostra o login pelo Google antes do GitHub e da Microsoft", () => {
+  test("a tela de entrada oferece só o login pelo Google", () => {
     const webview = {
       cspSource: "vscode-webview://teste",
       asWebviewUri: (uri: vscode.Uri) => uri,
@@ -109,12 +109,10 @@ suite("Interface do desafio", () => {
       webview,
       vscode.Uri.parse("file:///extensao"),
     );
-    const posicoes = ["botaoGoogle", "botaoGitHub", "botaoMicrosoft"].map(
-      (id) => html.indexOf(`id="${id}"`),
-    );
 
-    assert.ok(posicoes.every((posicao) => posicao >= 0));
-    assert.deepStrictEqual([...posicoes].sort((a, b) => a - b), posicoes);
+    assert.ok(html.includes('id="botaoGoogle"'));
+    assert.ok(!html.includes("botaoGitHub"));
+    assert.ok(!html.includes("botaoMicrosoft"));
   });
 
   test("oferece abrir o gabarito em uma aba do editor", () => {

@@ -1,5 +1,7 @@
 # A cada envio ao main (e em pull requests), confere tipos e estilo, roda a
-# suíte no VS Code para navegador e no desktop, e guarda o .vsix gerado.
+# suíte no VS Code para navegador e no desktop, e guarda o .vsix gerado. O
+# desktop também roda no Windows e no macOS, onde os caminhos e a pasta
+# pessoal (a pasta de treino) mudam.
 name: Testes
 
 on:
@@ -63,3 +65,30 @@ jobs:
           name: flexbox-trainer-vsix
           path: extensao/*.vsix
           retention-days: 30
+
+  # Só o VS Code desktop: o navegador dos testes e o .vsix já saem do Linux.
+  desktop:
+    name: Desktop (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: extensao
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: extensao/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testes no VS Code desktop
+        run: npm run test:desktop

@@ -6,6 +6,7 @@ import {
   COMANDO_ABRIR_BARRA,
 } from "./provider/barraDeStatus";
 import { PainelAtalhos } from "./provider/painelAtalhos";
+import { abrirArquivosDaPastaDeTreino } from "./provider/barraLateral/arquivosDeTreino";
 import { ProvedorBarraLateralFlexBox } from "./provider/provedorBarraLateral";
 import { sincronizarComOutrosComputadores } from "./sincronizacao";
 import { MonitorAlteracoesExternas } from "./services/alteracoesExternas";
@@ -173,6 +174,12 @@ export async function activate(context: vscode.ExtensionContext) {
     ),
     vscode.commands.registerCommand("flexbox-trainer.criarArquivos", () =>
       provedor.criarArquivosDeTreino(),
+    ),
+    vscode.commands.registerCommand("flexbox-trainer.criarPastaDeTreino", () =>
+      provedor.criarPastaDeTreino(),
+    ),
+    vscode.commands.registerCommand("flexbox-trainer.escolherPastaDeTreino", () =>
+      provedor.escolherPastaDeTreino(),
     ),
     // Habilitar ou desabilitar uma extensão atualiza o aviso de IA e, se
     // houver desafio, pode invalidá-lo.
@@ -365,6 +372,14 @@ export async function activate(context: vscode.ExtensionContext) {
       pastaDownload: pastaDeDownload(context.globalStorageUri),
       instaladaPelaLoja: veioDaLoja(context.extension.packageJSON),
     });
+  }
+
+  // Voltando da pasta de treino criada pelo botão, mostra a barra lateral e
+  // os arquivos.
+  if (context.extensionMode !== vscode.ExtensionMode.Test) {
+    void abrirArquivosDaPastaDeTreino(context.globalState).then((abriu) =>
+      abriu ? provedor.atualizarPreviewWorkspace() : undefined,
+    );
   }
 
   // Uma única vez, na primeira vez que a extensão roda (inclusive depois de

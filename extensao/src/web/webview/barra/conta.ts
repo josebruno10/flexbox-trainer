@@ -25,11 +25,7 @@ export function renderizarEstadoAutenticacao(
 
   if (estado.status === "authenticated") {
     const nome = estado.displayName || estado.email || "Usuário";
-    statusAutenticacao.innerHTML =
-      `<strong>${escapeHtml(nome)}</strong>` +
-      (estado.aviso
-        ? `<span class="aviso-cadastro">${escapeHtml(estado.aviso)}</span>`
-        : "");
+    statusAutenticacao.innerHTML = `<strong>${escapeHtml(nome)}</strong>`;
     renderizarAvatar(nome, estado.avatarUrl);
     return;
   }

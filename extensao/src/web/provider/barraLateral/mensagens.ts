@@ -21,7 +21,6 @@ export type ControladorDaBarra = {
   desafioAtual(): Desafio | undefined;
   aoCarregar(): void;
   abrirLogin(): void;
-  entrarCom(provedor: "github" | "microsoft"): void;
   entrarComGoogle(): void;
   revalidarSessao(): void;
   sair(): void;
@@ -43,6 +42,7 @@ export type ControladorDaBarra = {
   abrirPainelGabarito(): void;
   verExtensoesIa(): void;
   criarArquivos(): void;
+  criarPastaDeTreino(): void;
   encerrarDesafio(): void;
   atualizarPreview(): void;
   verificar(challengeId: string, formas: FormaMedida[], verificacaoId?: number): void;
@@ -62,12 +62,6 @@ export function rotearMensagem(
       return;
     case "abrirLogin":
       barra.abrirLogin();
-      return;
-    case "loginGitHub":
-      barra.entrarCom("github");
-      return;
-    case "loginMicrosoft":
-      barra.entrarCom("microsoft");
       return;
     case "loginGoogle":
       barra.entrarComGoogle();
@@ -154,6 +148,9 @@ export function rotearMensagem(
       return;
     case "criarArquivos":
       barra.criarArquivos();
+      return;
+    case "criarPastaDeTreino":
+      barra.criarPastaDeTreino();
       return;
     case "encerrarDesafio":
       barra.encerrarDesafio();

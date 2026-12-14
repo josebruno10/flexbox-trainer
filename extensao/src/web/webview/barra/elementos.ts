@@ -93,6 +93,9 @@ export const textoArquivos = document.getElementById(
 export const botaoCriarArquivos = document.getElementById(
   "botaoCriarArquivos",
 ) as HTMLButtonElement;
+export const botaoCriarPasta = document.getElementById(
+  "botaoCriarPasta",
+) as HTMLButtonElement;
 export const botaoVistaPagina = document.getElementById(
   "botaoVistaPagina",
 ) as HTMLButtonElement;

@@ -135,8 +135,6 @@ export type EstadoAutenticacao = {
   displayName?: string;
   email?: string;
   avatarUrl?: string;
-  // Entrou com o GitHub ou a Microsoft: treina, mas não corrige.
-  aviso?: string;
 };
 
 export type ResumoWorkspace = {
@@ -147,6 +145,10 @@ export type ResumoWorkspace = {
   htmlPreview: string;
   temArquivoHtml: boolean;
   temArquivoCss: boolean;
+  // Há uma pasta aberta no VS Code.
+  temPasta: boolean;
+  // Sem pasta, a extensão sabe criar a pasta de treino sozinha (só no desktop).
+  podeCriarPasta: boolean;
 };
 
 export type GabaritoGerado = {
@@ -188,8 +190,6 @@ export type MensagemRecebidaBarraLateral =
       verificacaoId?: unknown;
     }
   | { type: "abrirLogin" }
-  | { type: "loginGitHub" }
-  | { type: "loginMicrosoft" }
   | { type: "loginGoogle" }
   | { type: "revalidarSessao" }
   | {
@@ -202,6 +202,7 @@ export type MensagemRecebidaBarraLateral =
   | { type: "abrirPainelGabarito" }
   | { type: "verExtensoesIa" }
   | { type: "criarArquivos" }
+  | { type: "criarPastaDeTreino" }
   | { type: "abrirPorCodigo" }
   | { type: "definirNivel"; nivel?: unknown }
   | { type: "definirFormato"; formato?: unknown }

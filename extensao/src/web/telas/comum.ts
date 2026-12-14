@@ -1,5 +1,5 @@
 // Quem fez a extensão, no pé da barra lateral e da tela de entrada.
-export const CREDITOS = "Desenvolvido por José Bruno, Kevyn Willian e Vitor Costa";
+export const CREDITOS = "Desenvolvido pelos alunos do 6º período do Técnico em Informática do IFMS Campus Três Lagoas (2026), José Bruno Neves Santos, Kevyn Willian Paulo Antunes de Souza e Vitor Costa da Maia";
 
 export function escapeHtml(texto: string): string {
   return texto

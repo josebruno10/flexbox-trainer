@@ -35,11 +35,6 @@ export const ESTILOS_BARRA_CONTA = `
       color: var(--texto);
     }
 
-    .aviso-cadastro {
-      display: block;
-      color: var(--aviso);
-    }
-
     .avatar-usuario,
     .avatar-fallback {
       flex: 0 0 32px;

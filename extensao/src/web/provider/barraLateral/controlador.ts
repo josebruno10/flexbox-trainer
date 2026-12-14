@@ -27,7 +27,6 @@ export function criarControlador(partes: PartesDoControlador): ControladorDaBarr
     desafioAtual: partes.desafioAtual,
     aoCarregar: partes.aoCarregar,
     abrirLogin: () => void loginProvider.abrirLogin().catch(mostrarFalhaAoAbrirLogin),
-    entrarCom: (provedorDeLogin) => void authService.loginComProvedorVSCode(provedorDeLogin),
     entrarComGoogle: () =>
       void authService.abrirLoginGoogle().catch(mostrarFalhaAoAbrirLogin),
     revalidarSessao: () => void loginProvider.revalidarSessao(),
@@ -56,6 +55,7 @@ export function criarControlador(partes: PartesDoControlador): ControladorDaBarr
     abrirPainelGabarito: () => provedor.abrirPainelGabarito(),
     verExtensoesIa: () => void provedor.verExtensoesIa(),
     criarArquivos: () => void provedor.criarArquivosDeTreino(),
+    criarPastaDeTreino: () => void provedor.criarPastaDeTreino(),
     encerrarDesafio: partes.encerrarDesafio,
     atualizarPreview: () => void provedor.atualizarPreviewWorkspace(),
     verificar: partes.verificar,

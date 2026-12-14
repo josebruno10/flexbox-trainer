@@ -120,7 +120,7 @@ export function criarProvedorParaTeste(
     getSessaoAtual: () => ({
       displayName: "Aluno de teste",
       email: "aluno@teste.com",
-      tokenGmail: "token-google",
+      provedor: "gmail",
       userId: opcoes.userId ?? 74,
       teamId: opcoes.teamId ?? 46,
     }),
@@ -227,6 +227,8 @@ export function prepararVerificacao(
     htmlPreview: "<!doctype html><style>main { display: flex; }</style><main></main>",
     temArquivoHtml: true,
     temArquivoCss: true,
+    temPasta: true,
+    podeCriarPasta: false,
   };
   interno.tentativa.gabarito = {
     challengeId: interno.tentativa.desafio.challengeId,

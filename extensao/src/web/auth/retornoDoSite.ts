@@ -12,11 +12,7 @@ import {
  */
 export type RetornoDoSite = { query: string; fragment: string };
 
-const PROVEDORES_SUPORTADOS = new Set<ProvedorAutenticacao>([
-  "gmail",
-  "github",
-  "microsoft",
-]);
+const PROVEDORES_SUPORTADOS = new Set<ProvedorAutenticacao>(["gmail"]);
 
 /** Os parâmetros da query e do fragmento juntos; o fragmento vale mais. */
 export function lerParametrosCallback(uri: RetornoDoSite): URLSearchParams {

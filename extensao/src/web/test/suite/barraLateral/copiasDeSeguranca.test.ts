@@ -29,6 +29,8 @@ function arquivosCom(textoHtml: string, textoCss: string): ResumoWorkspace {
     htmlPreview: "",
     temArquivoHtml: true,
     temArquivoCss: true,
+    temPasta: true,
+    podeCriarPasta: false,
   };
 }
 

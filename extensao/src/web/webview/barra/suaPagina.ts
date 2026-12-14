@@ -4,6 +4,8 @@ import { montarPaginaAluno } from "../paginaAluno";
 import { vscode } from "../api";
 import {
   avisoArquivos,
+  botaoCriarArquivos,
+  botaoCriarPasta,
   botaoVistaPagina,
   canvasPreviewAluno,
   quadroAvaliacao,
@@ -27,8 +29,15 @@ export function renderizarWorkspace(
     resumoWorkspace.temArquivoCss ? "" : "style.css",
   ].filter(Boolean);
   avisoArquivos.hidden = faltando.length === 0;
-  textoArquivos.textContent =
-    faltando.length === 2
+  // Sem pasta, o botão cria a pasta de treino já com os dois arquivos.
+  const criaPasta = !resumoWorkspace.temPasta && resumoWorkspace.podeCriarPasta;
+  botaoCriarPasta.hidden = !criaPasta;
+  botaoCriarArquivos.hidden = criaPasta;
+  textoArquivos.textContent = !resumoWorkspace.temPasta
+    ? criaPasta
+      ? "Nenhuma pasta aberta. Crie a pasta de treino, já com index.html e style.css."
+      : "Nenhuma pasta aberta."
+    : faltando.length === 2
       ? "Faltam index.html e style.css na pasta aberta."
       : `Falta ${faltando[0]} na pasta aberta.`;
   botaoVistaPagina.title = [

@@ -2,6 +2,22 @@
 
 As mudanças de cada versão do FlexBox Trainer.
 
+## [Não lançado]
+
+### Pasta de treino
+- Sem nenhuma pasta aberta, a barra lateral mostra **Criar pasta de treino**: a extensão cria a pasta `FlexBox Trainer` na pasta pessoal, com o `index.html` e o `style.css`, a abre na mesma janela e mostra os arquivos. Se a pasta já existir, nenhum arquivo é sobrescrito. Também há o comando **FlexBox Trainer: Criar Pasta de Treino** e o botão no guia de primeiros passos. No VS Code pelo navegador, que não tem disco local, continua o **Abrir pasta**.
+- Com uma pasta aberta que ainda não tem os arquivos, continua o botão **Criar index.html e style.css**.
+- **Escolher onde criar**: o comando **FlexBox Trainer: Criar Pasta de Treino em Outro Lugar…** pergunta em que pasta criar a `FlexBox Trainer`, e a configuração `flexboxTrainer.pastaDeTreino` troca o lugar de vez.
+- A extensão passa a funcionar em pasta não confiável (Modo Restrito). Antes, quem recusava a confiança na pasta recém-criada ficava com a extensão desabilitada.
+
+### Por dentro
+- A sessão guardada deixa de ter `tokenGmail` (agora `provedor`) e `emailsProvedor`; quem já estava logado continua logado.
+- `npm run instalar-local` instala no VS Code a versão da pasta; `npm run prints` refaz os prints da tela de entrada.
+- Os testes no VS Code desktop também rodam no Windows e no macOS, no GitHub.
+
+### Login
+- Só o Google entra: o login com o GitHub e com a Microsoft foi removido, junto com o aviso amarelo de que a correção não funcionava com eles. Quem tinha uma sessão do GitHub ou da Microsoft guardada precisa entrar de novo com o Google.
+
 ## [0.12.0] - 2026-12-11
 
 ### Progresso

@@ -41,6 +41,8 @@ const webExtensionConfig = {
       // desktop; no navegador, o http fica vazio e o login volta pelo
       // vscode://.
       http: false,
+      // A pasta pessoal (services/workspace.ts) só existe no desktop.
+      os: false,
       // No navegador vale o crypto global (auth/aleatorio.ts).
       crypto: false,
     },

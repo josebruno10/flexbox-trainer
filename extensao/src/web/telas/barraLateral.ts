@@ -147,6 +147,7 @@ export function obterHtmlWebview(
     <div id="avisoArquivos" hidden>
       <p class="falta" id="textoArquivos"></p>
       <div class="acoes">
+        <button id="botaoCriarPasta" class="largo secundario arquivos" hidden>Criar pasta de treino</button>
         <button id="botaoCriarArquivos" class="largo secundario arquivos">Criar index.html e style.css</button>
       </div>
     </div>

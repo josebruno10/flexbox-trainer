@@ -92,11 +92,4 @@ export const ESTILOS_ENTRADA = `
       margin-top: 2px;
     }
 
-    .meta {
-      margin: 18px 0 0;
-      padding-top: 12px;
-      border-top: 1px dashed var(--linha-tracejada);
-      font-size: 11.5px;
-      color: var(--texto-suave);
-    }
 `;

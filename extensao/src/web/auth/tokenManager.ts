@@ -6,18 +6,29 @@ export type SessaoAutenticacao = {
   email: string;
   displayName: string;
   avatarUrl?: string;
-  tokenGmail: string;
+  // O provedor do login: hoje só "gmail".
+  provedor: string;
   userId?: number;
   teamId?: number;
-  // E-mails verificados da conta do GitHub ou da Microsoft. Ao revalidar a
-  // sessão, o aluno volta a ser procurado por eles, não só pelo do /auth/me.
-  emailsProvedor?: string[];
   remember: boolean;
   authenticatedAt: number;
   expiresAt: number;
 };
 
 const CHAVE_SESSAO = "flexboxTrainer.auth.session";
+
+// As sessões guardadas por versões antigas chamavam o provedor de tokenGmail e
+// tinham os e-mails da conta; a sessão continua valendo, só com o nome novo.
+function sessaoGuardada(dados: unknown): SessaoAutenticacao {
+  const { tokenGmail, emailsProvedor: _emails, ...sessao } = dados as Record<
+    string,
+    unknown
+  >;
+  return {
+    ...sessao,
+    provedor: sessao.provedor ?? tokenGmail,
+  } as SessaoAutenticacao;
+}
 
 export class TokenManager {
   private sessaoTemporaria?: SessaoAutenticacao;
@@ -36,7 +47,7 @@ export class TokenManager {
     }
 
     try {
-      return JSON.parse(valor) as SessaoAutenticacao;
+      return sessaoGuardada(JSON.parse(valor));
     } catch {
       await this.secrets.delete(CHAVE_SESSAO);
       return undefined;

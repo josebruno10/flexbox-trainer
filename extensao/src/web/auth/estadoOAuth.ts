@@ -40,7 +40,7 @@ export class EstadoOAuth {
 
     if (Date.now() - pendente.criadoEm > DURACAO_ESTADO_OAUTH_MS) {
       this.limpar();
-      throw new Error("O login expirou. Inicie o processo novamente.");
+      throw new Error("O login expirou. Entre de novo.");
     }
 
     this.limpar();

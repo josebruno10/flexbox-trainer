@@ -19,7 +19,7 @@ function sessaoGuardada(): Record<string, unknown> {
     serverToken: "token-restaurado",
     email: "aluno@example.com",
     displayName: "Nome antigo",
-    tokenGmail: "gmail",
+    provedor: "gmail",
     userId: 74,
     teamId: 46,
     remember: true,
@@ -52,7 +52,7 @@ suite("AuthService: sessão guardada", () => {
       email: "antigo@example.com",
       displayName: "Nome antigo",
       avatarUrl: "https://example.com/antigo.png",
-      tokenGmail: "gmail",
+      provedor: "gmail",
       userId: 1,
       remember: true,
       authenticatedAt: Date.now(),
@@ -163,6 +163,29 @@ suite("AuthService: sessão guardada", () => {
     assert.strictEqual(authService.getEstadoAtual().status, "unauthenticated");
   });
 
+  test("inicializar remove a sessão antiga do GitHub ou da Microsoft", async () => {
+    for (const provedor of ["github", "microsoft"]) {
+      const storage: MockStorage = {
+        valor: JSON.stringify({
+          accessToken: "token-antigo",
+          serverToken: "token-antigo",
+          email: "aluno@example.com",
+          displayName: "Aluno",
+          provedor: provedor,
+          remember: true,
+          authenticatedAt: Date.now(),
+          expiresAt: Date.now() + 60_000,
+        }),
+      };
+      const authService = new AuthService(criarContextoFalso(storage));
+
+      await authService.inicializar();
+
+      assert.strictEqual(storage.valor, undefined);
+      assert.strictEqual(authService.getEstadoAtual().status, "unauthenticated");
+    }
+  });
+
   test("inicializar apaga sessão quando auth/me responde 401", async () => {
     const storage: MockStorage = {
       valor: JSON.stringify({
@@ -170,7 +193,7 @@ suite("AuthService: sessão guardada", () => {
         serverToken: "expirado",
         email: "aluno@example.com",
         displayName: "Aluno",
-        tokenGmail: "gmail",
+        provedor: "gmail",
         remember: true,
         authenticatedAt: Date.now(),
         expiresAt: Date.now() + 60_000,
@@ -202,16 +225,16 @@ suite("AuthService: sessão guardada", () => {
     );
   });
 
-  test("ao reabrir, revalida o aluno pelos e-mails da conta guardados na sessão", async () => {
+  test("uma sessão guardada por versão antiga (tokenGmail) continua valendo", async () => {
     const sessao = {
       accessToken: "token-restaurado",
       serverToken: "token-restaurado",
-      email: "pessoal@example.com",
+      email: "aluno@example.com",
       displayName: "Aluno",
-      tokenGmail: "github",
+      tokenGmail: "gmail",
       userId: 74,
       teamId: 46,
-      emailsProvedor: ["pessoal@example.com", "aluno@example.com"],
+      emailsProvedor: ["aluno@example.com", "pessoal@example.com"],
       remember: true,
       authenticatedAt: Date.now(),
       expiresAt: Date.now() + 60_000,
@@ -222,14 +245,10 @@ suite("AuthService: sessão guardada", () => {
     globalThis.fetch = async (input: RequestInfo | URL) => {
       const url = new URL(String(input));
       if (url.pathname.endsWith("/auth/me")) {
-        return respostaJson(
-          perfilServidor({ id: 176078921, email: "pessoal@example.com", time_id: undefined }),
-        );
+        return respostaJson(perfilServidor());
       }
       if (url.pathname.endsWith("/usuarios/por-email")) {
-        return url.searchParams.get("email") === "aluno@example.com"
-          ? respostaJson(perfilServidor())
-          : respostaJson({ detail: "Usuário não encontrado" }, 404);
+        return respostaJson(perfilServidor());
       }
       if (url.pathname.endsWith("/usuarios/74/time")) {
         return respostaJson({ id: 46, nome_time: "Time de teste" });
@@ -239,10 +258,10 @@ suite("AuthService: sessão guardada", () => {
 
     await authService.inicializar();
 
-    // Sem os e-mails guardados, a sessão passaria a usar o ID do GitHub.
-    assert.strictEqual(authService.getSessaoAtual()?.userId, 74);
-    // Ao reabrir, a sessão do GitHub continua avisando que não corrige.
-    assert.match(authService.getEstadoAtual().aviso ?? "", /entre com o Google/);
+    assert.strictEqual(authService.getEstadoAtual().status, "authenticated");
+    assert.strictEqual(authService.getSessaoAtual()?.provedor, "gmail");
+    assert.strictEqual("emailsProvedor" in (authService.getSessaoAtual() ?? {}), false);
+    assert.strictEqual("tokenGmail" in (authService.getSessaoAtual() ?? {}), false);
   });
 
   test("invalidarSessao remove token e metadados", async () => {

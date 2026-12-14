@@ -1,3 +1,4 @@
+import * as os from "os";
 import * as vscode from "vscode";
 import { ResumoWorkspace } from "../types";
 import { registrarGravacaoPropria } from "./alteracoesExternas";
@@ -12,7 +13,46 @@ export function criarResumoWorkspaceVazio(): ResumoWorkspace {
     htmlPreview: montarDocumentoPreview("", ""),
     temArquivoHtml: false,
     temArquivoCss: false,
+    temPasta: false,
+    podeCriarPasta: false,
   };
+}
+
+const NOME_DA_PASTA_DE_TREINO = "FlexBox Trainer";
+
+/**
+ * A pasta que a extensão cria quando não há nenhuma aberta: a da configuração
+ * `flexboxTrainer.pastaDeTreino` ou, sem ela, "FlexBox Trainer" na pasta
+ * pessoal. Só no desktop; no navegador não há disco local.
+ */
+export function pastaDeTreinoPadrao(
+  pastaPessoal?: string,
+  interfaceDoVsCode: vscode.UIKind = vscode.env.uiKind,
+  configurada: string | undefined = vscode.workspace
+    .getConfiguration("flexboxTrainer")
+    .get<string>("pastaDeTreino"),
+): vscode.Uri | undefined {
+  if (interfaceDoVsCode !== vscode.UIKind.Desktop) {
+    return undefined;
+  }
+  // O os só existe no desktop: no navegador, o pacote o deixa vazio.
+  const casa = pastaPessoal ?? os.homedir();
+  const escolhida = configurada?.trim();
+  if (escolhida) {
+    // "~" e "~/pasta" valem como na linha de comando.
+    const caminho = /^~(?=$|[\\/])/.test(escolhida)
+      ? casa + escolhida.slice(1)
+      : escolhida;
+    return vscode.Uri.file(caminho);
+  }
+  return casa
+    ? vscode.Uri.joinPath(vscode.Uri.file(casa), NOME_DA_PASTA_DE_TREINO)
+    : undefined;
+}
+
+/** A pasta "FlexBox Trainer" dentro de uma pasta que o aluno escolheu. */
+export function pastaDeTreinoEm(pastaEscolhida: vscode.Uri): vscode.Uri {
+  return vscode.Uri.joinPath(pastaEscolhida, NOME_DA_PASTA_DE_TREINO);
 }
 
 // lê os dois arquivos padrão de treino da workspace.
@@ -31,6 +71,8 @@ export async function lerResumoWorkspace(): Promise<ResumoWorkspace> {
     htmlPreview: montarDocumentoPreview(textoHtml, textoCss),
     temArquivoHtml: Boolean(documentoHtml),
     temArquivoCss: Boolean(documentoCss),
+    temPasta: (vscode.workspace.workspaceFolders?.length ?? 0) > 0,
+    podeCriarPasta: pastaDeTreinoPadrao() !== undefined,
   };
 }
 
@@ -114,6 +156,30 @@ export async function criarArquivosDeTreino(): Promise<ResultadoCriacao> {
     return { status: "sem-pasta" };
   }
 
+  const criados = await gravarArquivosQueFaltam(raiz, true);
+
+  return criados.length > 0
+    ? { status: "criados", arquivos: criados }
+    : { status: "ja-existiam" };
+}
+
+/**
+ * Cria a pasta de treino (e a pasta pessoal, se faltar) com o index.html e o
+ * style.css que faltarem. Nunca sobrescreve um arquivo.
+ */
+export async function criarPastaDeTreino(
+  pasta: vscode.Uri,
+): Promise<vscode.Uri[]> {
+  await vscode.workspace.fs.createDirectory(pasta);
+  return gravarArquivosQueFaltam(pasta, false);
+}
+
+// Grava na raiz o index.html e o style.css que não existem. Com `procurar`, a
+// busca da workspace também vale (uma cópia aninhada conta como existente).
+async function gravarArquivosQueFaltam(
+  raiz: vscode.Uri,
+  procurar: boolean,
+): Promise<vscode.Uri[]> {
   const arquivos = [
     ["index.html", modeloHtml()],
     ["style.css", modeloCss()],
@@ -124,7 +190,10 @@ export async function criarArquivosDeTreino(): Promise<ResultadoCriacao> {
     const destino = vscode.Uri.joinPath(raiz, nomeArquivo);
 
     // A busca ignora pastas de build; o disco confirma antes de gravar.
-    if ((await lerDocumentoDeTreino(nomeArquivo)) || (await existe(destino))) {
+    if (
+      (procurar && (await lerDocumentoDeTreino(nomeArquivo))) ||
+      (await existe(destino))
+    ) {
       continue;
     }
 
@@ -136,9 +205,7 @@ export async function criarArquivosDeTreino(): Promise<ResultadoCriacao> {
     criados.push(destino);
   }
 
-  return criados.length > 0
-    ? { status: "criados", arquivos: criados }
-    : { status: "ja-existiam" };
+  return criados;
 }
 
 async function existe(uri: vscode.Uri): Promise<boolean> {

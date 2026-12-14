@@ -5,7 +5,6 @@ import {
   ProvedorAutenticacao,
   buscarPerfilAutenticado,
   encerrarNoServidor,
-  trocarTokenProvedorPorTokenServidor,
 } from "./apiTorneio";
 import { EstadoOAuth } from "./estadoOAuth";
 import { ErroHttp, validarUrlHttps } from "../services/http";
@@ -16,18 +15,18 @@ import {
   montarEnderecoDoSite,
   prepararVolta,
 } from "./loginPeloSite";
-import {
-  ProvedorVSCode,
-  buscarPerfilProvedor,
-  obterSessaoProvedor,
-} from "./perfilProvedor";
-import { PerfilServidor, extrairExpiracao } from "./respostasServidor";
+import { PerfilServidor } from "./respostasServidor";
 import {
   RetornoDoSite,
   lerParametrosCallback,
   loginDoRetorno,
 } from "./retornoDoSite";
 import type { ResultadoDoLogin, RetornoLocal } from "./retornoLocal";
+import {
+  atualizarComPerfil,
+  montarSessao,
+  sessaoEhValidaLocalmente,
+} from "./sessaoNoServidor";
 import { SessaoAutenticacao, TokenManager } from "./tokenManager";
 
 export type { ResultadoDoLogin } from "./retornoLocal";
@@ -38,9 +37,8 @@ export type OpcoesAuthService = {
   abrirRetornoLocal?: () => Promise<RetornoLocal | undefined>;
 };
 
-// A sessão do aluno no servidor do torneio: o login (pelo site, para o
-// Google, ou pelas contas do VS Code, para o GitHub e a Microsoft), a sessão
-// guardada e o estado que a barra lateral mostra.
+// A sessão do aluno no servidor do torneio: o login com o Google (pelo site),
+// a sessão guardada e o estado que a barra lateral mostra.
 export class AuthService implements vscode.Disposable {
   private readonly tokenManager: TokenManager;
   private readonly estadoMudou = new vscode.EventEmitter<EstadoAutenticacao>();
@@ -50,8 +48,6 @@ export class AuthService implements vscode.Disposable {
     message: "Validando a sessão…",
   };
   private sessaoAtual?: SessaoAutenticacao;
-  // Preenchido quando o login (GitHub ou Microsoft) não corrige a dinâmica.
-  private avisoCadastro?: string;
   private readonly abrirRetornoLocal: () => Promise<RetornoLocal | undefined>;
   // O servidor que espera o navegador voltar do login com Google.
   private retornoLocal?: RetornoLocal;
@@ -108,7 +104,7 @@ export class AuthService implements vscode.Disposable {
     try {
       const sessao = await this.tokenManager.carregarSessao();
 
-      if (!this.sessaoEhValidaLocalmente(sessao)) {
+      if (!sessaoEhValidaLocalmente(sessao)) {
         // O comando de login também liga a extensão: um login que começou
         // enquanto a sessão era lida continua esperando o navegador.
         if (this.estadoOAuth.emAndamento()) {
@@ -140,7 +136,7 @@ export class AuthService implements vscode.Disposable {
     try {
       const sessao = await this.tokenManager.carregarSessao();
 
-      if (!this.sessaoEhValidaLocalmente(sessao)) {
+      if (!sessaoEhValidaLocalmente(sessao)) {
         await this.encerrarSessao(
           "A sessão expirou. Entre de novo.",
         );
@@ -185,7 +181,7 @@ export class AuthService implements vscode.Disposable {
     const estado = this.estadoOAuth.criar(() => {
       retornoLocal?.fechar();
       this.restaurarEstadoAposFalhaOAuth(
-        "O login expirou. Inicie o processo novamente.",
+        "O login expirou. Entre de novo.",
       );
     });
     montarEnderecoDoSite(url, {
@@ -246,74 +242,6 @@ export class AuthService implements vscode.Disposable {
     this.voltaDoNavegador.fire(resultado);
   }
 
-  public async loginComProvedorVSCode(provedor: ProvedorVSCode): Promise<void> {
-    try {
-      this.definirEstado({
-        status: "checking",
-        message: `Conectando ao ${provedor}…`,
-      });
-
-      // Sem VSCODE_TENANT, o provedor da Microsoft usa "organizations" e
-      // recusa contas pessoais (outlook.com, hotmail.com).
-      const scopes =
-        provedor === "github"
-          ? ["read:user", "user:email"]
-          : [
-              "https://graph.microsoft.com/User.Read",
-              "email",
-              "VSCODE_TENANT:common",
-            ];
-      const sessaoProvedor = await obterSessaoProvedor(provedor, scopes, () =>
-        this.definirEstado({
-          status: "checking",
-          message: `Aguardando o ${provedor}…`,
-        }),
-      );
-
-      if (!sessaoProvedor) {
-        throw new Error("Autenticação cancelada.");
-      }
-
-      const perfilProvedor = await buscarPerfilProvedor(
-        provedor,
-        sessaoProvedor.accessToken,
-        sessaoProvedor.account.label,
-      );
-      const resultadoLogin = await trocarTokenProvedorPorTokenServidor(
-        provedor,
-        sessaoProvedor.accessToken,
-      );
-      const { perfil: perfilServidor, avisoCadastro } =
-        await buscarPerfilAutenticado(
-          resultadoLogin.serverToken,
-          perfilProvedor.emails,
-          provedor,
-        );
-      this.avisoCadastro = avisoCadastro;
-
-      await this.salvarSessaoServidor(
-        resultadoLogin.serverToken,
-        {
-          ...perfilServidor,
-          displayName:
-            perfilServidor.displayName ||
-            perfilProvedor.nome ||
-            sessaoProvedor.account.label,
-          avatarUrl: perfilServidor.avatarUrl || perfilProvedor.avatarUrl,
-        },
-        provedor,
-        true,
-        resultadoLogin.resposta,
-        perfilProvedor.emails,
-      );
-    } catch (error) {
-      const mensagem =
-        error instanceof Error ? error.message : "Falha na autenticação.";
-      this.definirEstado({ status: "error", message: mensagem });
-      void vscode.window.showErrorMessage(mensagem);
-    }
-  }
-
   public async processarCallback(uri: RetornoDoSite): Promise<void> {
     try {
       const parametros = lerParametrosCallback(uri);
@@ -328,9 +256,7 @@ export class AuthService implements vscode.Disposable {
         message: "Validando a sessão…",
       });
 
-      const { perfil, avisoCadastro } =
-        await buscarPerfilAutenticado(tokenServidor, [], provedor);
-      this.avisoCadastro = avisoCadastro;
+      const perfil = await buscarPerfilAutenticado(tokenServidor);
       await this.salvarSessaoServidor(
         tokenServidor,
         perfil,
@@ -373,54 +299,20 @@ export class AuthService implements vscode.Disposable {
     await this.encerrarSessao(mensagem);
   }
 
-  private sessaoEhValidaLocalmente(
-    sessao: SessaoAutenticacao | undefined,
-  ): sessao is SessaoAutenticacao {
-    return Boolean(
-      sessao?.serverToken &&
-        sessao.accessToken === sessao.serverToken &&
-        sessao.expiresAt > Date.now(),
-    );
-  }
-
   private async salvarSessaoServidor(
     tokenServidor: string,
     perfil: PerfilServidor,
     provedor: ProvedorAutenticacao,
     remember: boolean,
     respostaLogin: unknown,
-    emailsProvedor: string[] = [],
   ): Promise<void> {
-    if (!tokenServidor.trim()) {
-      throw new Error("O servidor não retornou um token de acesso.");
-    }
-
-    if (!perfil.email) {
-      throw new Error("A API /auth/me não retornou o e-mail do usuário.");
-    }
-
-    if (!perfil.userId) {
-      throw new Error(
-        "A API /auth/me não retornou o ID do usuário autenticado.",
-      );
-    }
-
-    const sessao: SessaoAutenticacao = {
-      // Os dois campos mantêm compatibilidade interna, mas contêm somente o
-      // token emitido pelo servidor. A credencial OAuth nunca é persistida.
-      accessToken: tokenServidor,
-      serverToken: tokenServidor,
-      email: perfil.email,
-      displayName: perfil.displayName || perfil.email,
-      avatarUrl: perfil.avatarUrl,
-      tokenGmail: provedor,
-      userId: perfil.userId,
-      teamId: perfil.teamId,
-      emailsProvedor: emailsProvedor.length > 0 ? emailsProvedor : undefined,
+    const sessao = montarSessao({
+      tokenServidor,
+      perfil,
+      provedor,
       remember,
-      authenticatedAt: Date.now(),
-      expiresAt: extrairExpiracao(respostaLogin, tokenServidor),
-    };
+      respostaLogin,
+    });
 
     await this.tokenManager.salvarSessao(sessao);
     this.sessaoAtual = sessao;
@@ -437,24 +329,12 @@ export class AuthService implements vscode.Disposable {
     }
 
     try {
-      const { perfil, avisoCadastro } = await buscarPerfilAutenticado(
-        sessao.serverToken,
-        sessao.emailsProvedor,
-        sessao.tokenGmail,
-      );
+      const perfil = await buscarPerfilAutenticado(sessao.serverToken);
       if (this.sessaoAtual?.serverToken !== sessao.serverToken) {
         // O aluno saiu ou entrou com outra conta enquanto isto rodava.
         return;
       }
-      this.avisoCadastro = avisoCadastro;
-      this.sessaoAtual = {
-        ...this.sessaoAtual,
-        email: perfil.email || this.sessaoAtual.email,
-        displayName: perfil.displayName || this.sessaoAtual.displayName,
-        avatarUrl: perfil.avatarUrl || this.sessaoAtual.avatarUrl,
-        userId: perfil.userId ?? this.sessaoAtual.userId,
-        teamId: perfil.teamId ?? this.sessaoAtual.teamId,
-      };
+      this.sessaoAtual = atualizarComPerfil(this.sessaoAtual, perfil);
       await this.tokenManager.salvarSessao(this.sessaoAtual);
       this.publicarSessaoAutenticada(this.sessaoAtual);
     } catch (error) {
@@ -497,7 +377,6 @@ export class AuthService implements vscode.Disposable {
       displayName: sessao.displayName,
       avatarUrl: sessao.avatarUrl,
       message: `Conectado como ${sessao.displayName}.`,
-      aviso: this.avisoCadastro,
     });
   }
 
@@ -506,7 +385,6 @@ export class AuthService implements vscode.Disposable {
   private async encerrarSessao(mensagem?: string): Promise<void> {
     await this.tokenManager.limparSessao();
     this.sessaoAtual = undefined;
-    this.avisoCadastro = undefined;
     this.definirEstado({ status: "unauthenticated", message: mensagem });
   }
 

@@ -13,11 +13,7 @@ import {
   StatusConexaoServidor,
   Tamanho,
 } from "../types";
-import {
-  escreverArquivosDeTreino,
-  lerResumoWorkspace,
-  limparArquivosDeTreino,
-} from "../services/workspace";
+import { lerResumoWorkspace } from "../services/workspace";
 import { ConteudoDoAluno } from "../services/servidor/conteudo";
 import { CopiasDeSeguranca } from "../services/copiasDeSeguranca";
 import { ProgressosSalvos } from "../services/progressosSalvos";
@@ -30,7 +26,7 @@ import {
 import { obterHtmlWebview } from "../telas/barraLateral";
 import { obterHtmlAutenticacao } from "../telas/entrada";
 import { BarraDeStatus, COMANDO_ABRIR_BARRA } from "./barraDeStatus";
-import { criarArquivosComAviso } from "./barraLateral/arquivosDeTreino";
+import { ArquivosDoAluno } from "./barraLateral/arquivosDoAluno";
 import * as porCodigo from "./barraLateral/codigos";
 import * as conexao from "./barraLateral/conexao";
 import { Corretor } from "./barraLateral/corretor";
@@ -75,6 +71,7 @@ export class ProvedorBarraLateralFlexBox implements vscode.WebviewViewProvider {
   public static readonly viewType = "flexbox-trainer.sidebar";
 
   private readonly loginProvider: LoginProvider;
+  private readonly arquivos: ArquivosDoAluno;
 
   private readonly vista = new VistaDaBarra();
 
@@ -127,6 +124,9 @@ export class ProvedorBarraLateralFlexBox implements vscode.WebviewViewProvider {
     private readonly barraDeStatus?: BarraDeStatus,
   ) {
     this.loginProvider = new LoginProvider(authService);
+    this.arquivos = new ArquivosDoAluno(registroGabaritos, () =>
+      this.atualizarPreviewWorkspace(),
+    );
     this.pagina = new PaginaDoAluno(extensionUri);
     // O mesmo armazenamento global da extensão, com uma chave por aluno.
     this.historico = new HistoricoDoAluno(registroGabaritos, () =>
@@ -259,30 +259,34 @@ export class ProvedorBarraLateralFlexBox implements vscode.WebviewViewProvider {
 
   // Separados para os testes trocarem a leitura e a escrita dos arquivos.
   private lerArquivosDoAluno(): Promise<ResumoWorkspace> {
-    return lerResumoWorkspace();
+    return this.arquivos.ler();
   }
 
   private limparArquivosDoAluno(): Promise<void> {
-    return limparArquivosDeTreino();
+    return this.arquivos.limpar();
   }
 
   private escreverArquivosDoAluno(conteudo: ConteudoDoAluno): Promise<void> {
-    return escreverArquivosDeTreino(conteudo.html, conteudo.css);
+    return this.arquivos.escrever(conteudo);
   }
 
   /** Cria os arquivos de treino que faltarem e avisa o que aconteceu. */
-  public async criarArquivosDeTreino(avisarSeExistirem = true): Promise<void> {
-    const criados = await criarArquivosComAviso(avisarSeExistirem);
-    if (criados) {
-      await this.atualizarPreviewWorkspace();
-    }
+  public criarArquivosDeTreino(avisarSeExistirem = true): Promise<void> {
+    return this.arquivos.criar(avisarSeExistirem);
   }
 
-  private async criarArquivosSeFaltarem(): Promise<void> {
-    const resumo = await lerResumoWorkspace();
-    if (!resumo.temArquivoHtml || !resumo.temArquivoCss) {
-      await this.criarArquivosDeTreino(false);
-    }
+  /** Sem pasta aberta, cria a pasta de treino com os arquivos e a abre. */
+  public criarPastaDeTreino(): Promise<boolean> {
+    return this.arquivos.criarPasta();
+  }
+
+  /** Pergunta onde criar a pasta de treino e a cria e abre ali. */
+  public escolherPastaDeTreino(): Promise<boolean> {
+    return this.arquivos.escolherPasta();
+  }
+
+  private criarArquivosSeFaltarem(): Promise<void> {
+    return this.arquivos.criarSeFaltarem();
   }
 
   public obterDesafioAtual(): Desafio | undefined {

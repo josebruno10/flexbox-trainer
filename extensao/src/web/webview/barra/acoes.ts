@@ -6,6 +6,7 @@ import {
   botaoAtualizarPreview,
   botaoCodigo,
   botaoCriarArquivos,
+  botaoCriarPasta,
   botaoEncerrarDesafio,
   botaoGuardarDesafio,
   botaoNovoDesafio,
@@ -86,6 +87,10 @@ export function ligarAcoes(): void {
 
   botaoCriarArquivos?.addEventListener("click", () => {
     vscode.postMessage({ type: "criarArquivos" });
+  });
+
+  botaoCriarPasta?.addEventListener("click", () => {
+    vscode.postMessage({ type: "criarPastaDeTreino" });
   });
 
   botaoAbrirAba?.addEventListener("click", () => {

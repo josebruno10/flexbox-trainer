@@ -52,6 +52,8 @@ export type ResumoWorkspaceRecebido = {
   htmlPreview: string;
   temArquivoHtml: boolean;
   temArquivoCss: boolean;
+  temPasta: boolean;
+  podeCriarPasta: boolean;
 };
 
 export type ResultadoAvaliacaoRecebido = {
@@ -78,7 +80,6 @@ export type EstadoAutenticacaoRecebido = {
   displayName?: string;
   email?: string;
   avatarUrl?: string;
-  aviso?: string;
 };
 
 export type ExtensaoIaRecebida = { id: string; nome: string };

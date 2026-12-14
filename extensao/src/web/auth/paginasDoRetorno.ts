@@ -1,4 +1,4 @@
-import { escapeHtml } from "../telas/comum";
+import { CREDITOS, escapeHtml } from "../telas/comum";
 import type { RespostaDaPagina } from "./retornoLocal";
 
 // As páginas do servidor local do login (retornoLocal.ts), no visual da
@@ -35,6 +35,7 @@ const ESTILO = `
   body.ok h1 { color: var(--acento); }
   body.erro main { border-color: var(--erro); }
   body.erro h1 { color: var(--erro); }
+  .creditos { position: fixed; inset: auto 24px 16px; margin: 0; text-align: center; font-size: 12px; color: var(--suave); }
 `;
 
 /** O que a página diz em cada fim do login. */
@@ -82,6 +83,7 @@ function documento(textos: Textos, script = ""): string {
     <h1 id="titulo">${escapeHtml(textos.titulo)}</h1>
     <p id="texto">${escapeHtml(textos.texto)}</p>
   </main>
+  <p class="creditos">${escapeHtml(CREDITOS)}</p>
   ${script}
 </body>
 </html>`;

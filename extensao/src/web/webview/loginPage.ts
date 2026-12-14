@@ -10,14 +10,6 @@ type EstadoAutenticacaoRecebido = {
 const statusAutenticacao = document.getElementById("statusAutenticacao") as HTMLDivElement;
 const botaoSair = document.getElementById("botaoSair") as HTMLButtonElement;
 
-document.getElementById("botaoGitHub")?.addEventListener("click", () => {
-  vscode.postMessage({ type: "loginGitHub" });
-});
-
-document.getElementById("botaoMicrosoft")?.addEventListener("click", () => {
-  vscode.postMessage({ type: "loginMicrosoft" });
-});
-
 document.getElementById("botaoGoogle")?.addEventListener("click", () => {
   vscode.postMessage({ type: "loginGoogle" });
 });

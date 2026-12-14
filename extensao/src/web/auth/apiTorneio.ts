@@ -17,7 +17,7 @@ import {
 
 // As rotas do servidor do torneio usadas no login.
 
-export type ProvedorAutenticacao = "gmail" | "github" | "microsoft";
+export type ProvedorAutenticacao = "gmail";
 
 // Evento que a extensão oficial do torneio usa para achar o time da conta.
 export const EVENTO_DO_TIME = 2;
@@ -25,13 +25,6 @@ export const EVENTO_DO_TIME = 2;
 export type ResultadoTrocaLogin = {
   serverToken: string;
   resposta: unknown;
-};
-
-export type PerfilAutenticado = {
-  perfil: PerfilServidor;
-  // Preenchido quando a conta entra, mas não corrige: só o login do Google
-  // corrige a dinâmica.
-  avisoCadastro?: string;
 };
 
 export async function trocarTokenProvedorPorTokenServidor(
@@ -72,9 +65,7 @@ export async function trocarTokenProvedorPorTokenServidor(
 
 export async function buscarPerfilAutenticado(
   tokenServidor: string,
-  emailsProvedor: string[] = [],
-  provedor?: string,
-): Promise<PerfilAutenticado> {
+): Promise<PerfilServidor> {
   const resposta = await fetchComTimeout(
     `${lerUrlBaseApiAutenticacao()}/auth/me`,
     {
@@ -103,12 +94,9 @@ export async function buscarPerfilAutenticado(
     throw new Error("A API /auth/me não retornou o e-mail do usuário.");
   }
 
-  // O /auth/me pode trazer o ID do provedor de login (o do GitHub, por
-  // exemplo), que não existe na tabela de usuários. A extensão oficial do
+  // O /auth/me pode trazer o ID do provedor de login (o do Google), que não existe na tabela de usuários. A extensão oficial do
   // torneio identifica o aluno pelo e-mail e busca o time pelo ID dele.
-  // O e-mail cadastrado no torneio pode ser um secundário da conta, então
-  // a busca tenta cada e-mail verificado, a começar pelo do /auth/me.
-  const candidatos = normalizarEmails([perfil.email, ...emailsProvedor]);
+  const candidatos = normalizarEmails([perfil.email]);
   let usuarioServidor: PerfilServidor | undefined;
   let emailCadastrado: string | undefined;
 
@@ -140,20 +128,11 @@ export async function buscarPerfilAutenticado(
           `/usuarios/por-email; usando o /auth/me: ID ${perfil.userId ?? "nenhum"}, ` +
           `time ${perfil.teamId ?? "nenhum"}.`,
   );
-  // Qualquer um usa a extensão, mas o servidor só corrige a dinâmica de quem
-  // entrou com o Google (com qualquer conta Gmail, inscrita ou não no
-  // torneio). Com o GitHub ou a Microsoft, a correção ainda não funciona.
-  const avisoCadastro =
-    provedor === "github" || provedor === "microsoft"
-      ? `Com ${provedor === "github" ? "o GitHub" : "a Microsoft"} você treina, ` +
-        "mas a correção da dinâmica ainda não funciona. Para corrigir, saia e entre com o Google."
-      : undefined;
-
   if (!perfil.userId) {
     throw new Error("O servidor não informou o ID do usuário.");
   }
 
-  return { perfil, avisoCadastro };
+  return perfil;
 }
 
 // Undefined quando o e-mail não está cadastrado no servidor do torneio.
