@@ -4,7 +4,7 @@
   "displayName": "FlexBox Trainer",
   "description": "Extensão para treinamento de recriação de layouts em HTML e CSS, no formato do Frontend Teams Cup.",
   "icon": "resources/icone.png",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -487,7 +487,7 @@
     "@types/mocha": "^10.0.10",
     "@types/vscode": "1.82.0",
     "@types/webpack-env": "^1.18.8",
-    "@vscode/test-electron": "^2.5.2",
+    "@vscode/test-electron": "^3.1.0",
     "@vscode/test-web": "^0.0.80",
     "assert": "^2.1.0",
     "eslint": "^9.39.3",

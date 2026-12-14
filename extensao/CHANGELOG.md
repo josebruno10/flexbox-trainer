@@ -2,7 +2,7 @@
 
 As mudanças de cada versão do FlexBox Trainer.
 
-## [Não lançado]
+## [0.13.0] - 2026-12-14
 
 ### Pasta de treino
 - Sem nenhuma pasta aberta, a barra lateral mostra **Criar pasta de treino**: a extensão cria a pasta `FlexBox Trainer` na pasta pessoal, com o `index.html` e o `style.css`, a abre na mesma janela e mostra os arquivos. Se a pasta já existir, nenhum arquivo é sobrescrito. Também há o comando **FlexBox Trainer: Criar Pasta de Treino** e o botão no guia de primeiros passos. No VS Code pelo navegador, que não tem disco local, continua o **Abrir pasta**.
