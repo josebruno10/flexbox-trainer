@@ -17,12 +17,7 @@ import {
 } from "./services/dinamicaTreino";
 import { initializeLogger } from "./services/logger";
 import { testarProgressoInterativo } from "./services/testeDoProgresso";
-import {
-  avisarAtualizacao,
-  avisarVersaoNova,
-  pastaDeDownload,
-  veioDaLoja,
-} from "./services/versaoNova";
+import { avisarAtualizacao } from "./services/versaoNova";
 import { escolherTemaCores } from "./telas/temas";
 import {
   ehDocumentoDeTreino,
@@ -356,7 +351,7 @@ export async function activate(context: vscode.ExtensionContext) {
   sincronizar();
   context.subscriptions.push(authService.onDidChangeEstado(sincronizar));
 
-  // Os testes não consultam o GitHub.
+  // Nos testes, nenhum aviso aparece sozinho.
   if (context.extensionMode !== vscode.ExtensionMode.Test) {
     const versaoAtual = String(context.extension.packageJSON.version);
     // Quem já tinha aberto o guia já usava a extensão: se a versão mudou, é
@@ -366,12 +361,6 @@ export async function activate(context: vscode.ExtensionContext) {
       versaoAtual,
       context.globalState.get<boolean>(CHAVE_GUIA_ABERTO) === true,
     );
-    void avisarVersaoNova({
-      armazenamento: context.globalState,
-      versaoAtual,
-      pastaDownload: pastaDeDownload(context.globalStorageUri),
-      instaladaPelaLoja: veioDaLoja(context.extension.packageJSON),
-    });
   }
 
   // Voltando da pasta de treino criada pelo botão, mostra a barra lateral e

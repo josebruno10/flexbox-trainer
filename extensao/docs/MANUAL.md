@@ -26,7 +26,7 @@ Tudo sobre a extensão: instalação, uso, regras, comandos, configurações, pr
 - Salva o progresso de cada desafio no servidor (o `index.html` e o `style.css`), para você continuar em outro computador pelo código do desafio.
 - Guarda um histórico com a melhor nota e o tempo de cada desafio, e copia o resultado para você mandar à turma.
 - Mostra a sua evolução, com a melhor nota de cada dia num gráfico.
-- Instalada pela loja, se atualiza sozinha. Instalada pelo `.vsix`, avisa quando sai uma versão nova e, no VS Code desktop, se atualiza com um clique.
+- Instalada pela loja, se atualiza sozinha. Instalada pelo `.vsix`, é atualizada à mão.
 
 ## Requisitos
 
@@ -41,7 +41,7 @@ Tudo sobre a extensão: instalação, uso, regras, comandos, configurações, pr
 1. No VS Code, abra **Extensões** (`Ctrl+Shift+X`), procure **FlexBox Trainer** e clique em **Instalar**. Ou, no terminal: `code --install-extension josebruno10.flexbox-trainer`. A página da extensão na loja é [esta](https://marketplace.visualstudio.com/items?itemName=josebruno10.flexbox-trainer).
 2. Abra uma pasta para treinar (**Arquivo → Abrir Pasta**). Pode ser uma pasta vazia: a extensão cria o `index.html` e o `style.css`. Sem pasta nenhuma, clique em **Criar pasta de treino** na barra lateral: a extensão cria a pasta `FlexBox Trainer` na sua pasta pessoal, com os dois arquivos, e a abre.
 
-Instalada pela loja, a extensão se atualiza sozinha, como as outras extensões do VS Code, e não mostra o aviso de versão nova do `.vsix`.
+Instalada pela loja, a extensão se atualiza sozinha, como as outras extensões do VS Code. Na primeira vez que uma versão nova abre, ela avisa, com o link do que mudou.
 
 ### Pelo arquivo `.vsix` (sem acesso à loja)
 
@@ -49,7 +49,7 @@ Instalada pela loja, a extensão se atualiza sozinha, como as outras extensões 
 2. No VS Code, abra **Extensões** (`Ctrl+Shift+X`), clique nos **⋯** do topo do painel e escolha **Instalar do VSIX...**. Ou, no terminal: `code --install-extension flexbox-trainer-0.13.0.vsix`.
 3. Abra uma pasta para treinar (**Arquivo → Abrir Pasta**). Pode ser uma pasta vazia: a extensão cria o `index.html` e o `style.css`. Sem pasta nenhuma, clique em **Criar pasta de treino** na barra lateral: a extensão cria a pasta `FlexBox Trainer` na sua pasta pessoal, com os dois arquivos, e a abre.
 
-Para atualizar, instale o `.vsix` novo do mesmo jeito. Uma vez por dia, a extensão confere no GitHub se saiu uma versão nova e avisa. No VS Code desktop, **Atualizar** baixa e instala a versão nova; depois, é só recarregar a janela. No VS Code pelo navegador, **Baixar** abre a página da versão. A consulta não envia nada seu. Na primeira vez que uma versão nova abre, a extensão avisa, com o link do que mudou.
+Instalada assim, a extensão não se atualiza nem avisa quando sai uma versão nova. Para atualizar, instale o `.vsix` novo do mesmo jeito ou, se puder, passe para a loja.
 
 ### Pelo código (para desenvolver)
 
@@ -297,7 +297,6 @@ Dentro de `extensao/`, o código fica em `src/web` (a extensão roda no extensio
 | `telas/` | Roda na extensão: o HTML das quatro telas (barra lateral, aba do gabarito, aba Atalhos e entrada), com o CSS de cada parte em `telas/estilos/`, e os temas de cores |
 | `webview/` | Roda dentro das telas, no navegador da webview: `app.ts` (barra lateral), `painelGabarito.ts` (aba) e `loginPage.ts` (entrada) recebem as mensagens da extensão; as partes de cada um ficam em `webview/barra/` e `webview/aba/`, e o desenho do gabarito, a página do aluno e a medição das formas (`webview/formas/`) servem às duas |
 | `test/suite/` | Testes automatizados, com uma pasta por assunto grande (`auth/`, `barraLateral/`) |
-| `scripts/e2e/` | Teste de ponta a ponta da atualização, num VS Code de verdade |
 
 Cada arquivo trata de um assunto e fica pequeno (em geral, até umas 400 linhas). Os coordenadores, como `provedorBarraLateral.ts` e `authService.ts`, são maiores, mas só guardam o estado e ligam as partes. Ao mexer num arquivo que passou disso, divida-o por assunto junto com a mudança, com os testes passando antes e depois. Os arquivos de código têm nomes em camelCase (`historicoDoAluno.ts`), e as pastas também.
 
@@ -315,7 +314,6 @@ npm run lint          # verifica o estilo do código
 npm test              # roda os testes em um VS Code no Chromium
 npm run test:desktop  # roda os mesmos testes no VS Code desktop
 npm run typecheck     # confere os tipos e acusa código sem uso
-npm run test:e2e -- <.vsix anterior> <versão nova>  # atualização de ponta a ponta
 ```
 
 Os testes simulam as respostas do servidor e não criam dados reais. O `npm test` só passa se o resumo dos testes aparecer na saída: sem rede para baixar o VS Code, o `vscode-test-web` sai com sucesso sem rodar nada. O `npm run test:desktop` usa o `code` instalado; com `VSCODE_TESTE_BAIXAR=1` (e no GitHub), baixa um VS Code na pasta `.vscode-test`, que fica fora do Git e do `.vsix`.
@@ -323,7 +321,7 @@ Os testes simulam as respostas do servidor e não criam dados reais. O `npm test
 ### No GitHub
 
 - **A cada envio ao `main`** (e em pull requests), o fluxo **Testes** confere tipos e estilo, roda as duas suítes e gera o `.vsix`. O selo no topo do README mostra se a última execução no `main` passou. Para testar uma mudança antes da versão, baixe o `.vsix` em **Actions → a execução → Artifacts**.
-- **Ao publicar uma versão** em Releases, o fluxo **Versão** confere que a etiqueta bate com a versão do `package.json` (por exemplo, `v0.5.0` e `0.5.0`), roda os testes e anexa o `.vsix` à versão. Basta criar a versão pelo site do GitHub; um `.vsix` anexado à mão é substituído. Depois, o teste de ponta a ponta instala a versão anterior num VS Code limpo e confere que ela avisa da nova, se atualiza com um clique e mostra o que mudou; se falhar, as fotos da tela ficam em **Artifacts**. Ele precisa da rede e da versão já publicada, por isso não roda a cada envio.
+- **Ao publicar uma versão** em Releases, o fluxo **Versão** confere que a etiqueta bate com a versão do `package.json` (por exemplo, `v0.5.0` e `0.5.0`), roda os testes e anexa o `.vsix` à versão. Basta criar a versão pelo site do GitHub; um `.vsix` anexado à mão é substituído.
 - **Na loja do VS Code**, a versão nova não entra sozinha: depois de criar a versão em Releases, envie o mesmo `.vsix` em [marketplace.visualstudio.com/manage](https://marketplace.visualstudio.com/manage), nos **⋯** da extensão, em **Update**. O publicador é `josebruno10`.
 
 O gerador, em `services/desafio.ts`, é a porta do script do Vitor (commit `bdc6f9e`, com os 8 layouts primários, em `services/gerador/layouts.ts`, dos quais o fácil sorteia só os 2 primeiros). O script monta os layouts em frações da `proporcaoImagem`, que nele é trocada à mão; aqui ela vem do formato (`formatos.ts`). Como no script, o tamanho mínimo das partes, a margem e as medidas dos círculos acompanham a imagem, pela média dos dois lados (`services/gerador/medidas.ts`; no 800 × 800, 70, 15, 20 e 30 px). Os níveis deixam até 7 componentes no fácil e 14 no médio (`services/gerador/dificuldade.ts`), como o script: saem primeiro os círculos e depois os retângulos, dos menores para os maiores. Diferente do script, sai um padrão inteiro por vez (uma sequência ou uma fileira de círculos nunca fica pela metade); quando o próximo padrão passaria do limite, fica o que chegar mais perto dele, e por isso uns 20% dos desafios ficam com alguns componentes a mais ou a menos. O nível vem do código: as 4 letras são lidas como um número de base 26 (`AAAA` é 0, `AAAB` é 1, `ZZZZ` é 456.975), e o resto da divisão dele por 3 dá o nível (0 é fácil, 1 é médio, 2 é difícil). O quociente dessa divisão, por sua vez dividido por 4, dá no resto o formato (0 é quadrado, 1 é paisagem, 2 é retrato, 3 é livre): `AAAA` é fácil e quadrado, `AAAD` é fácil e paisagem, `AAAG` é fácil e retrato, `AAAJ` é fácil e livre. No livre, o tamanho vem do registro do aluno (`services/tamanhosLivres.ts`) ou do nome do gabarito da dinâmica do desafio no servidor, `gab_<código>_tam_<largura>x<altura>` (`provider/barraLateral/tamanhoLivre.ts`).

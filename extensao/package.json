@@ -477,7 +477,6 @@
     "lint": "eslint src",
     "typecheck": "tsc --noEmit -p . --noUnusedLocals --noUnusedParameters",
     "run-in-browser": "vscode-test-web --browserType=chromium --extensionDevelopmentPath=. .",
-    "test:e2e": "node scripts/e2e/atualizacao.mjs",
     "instalar-local": "node scripts/instalar-local.mjs",
     "prints": "node scripts/prints-guia.mjs",
     "vsix": "npx --yes @vscode/vsce@3 package --baseContentUrl https://github.com/josebruno10/flexbox-trainer/blob/HEAD/extensao --baseImagesUrl https://github.com/josebruno10/flexbox-trainer/raw/HEAD/extensao"

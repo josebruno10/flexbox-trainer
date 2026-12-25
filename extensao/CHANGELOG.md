@@ -2,6 +2,12 @@
 
 As mudanças de cada versão do FlexBox Trainer.
 
+## [Não publicada]
+
+### Atualização
+- A extensão não procura mais versões novas no GitHub: quem instala pela loja já recebe as atualizações pelo próprio VS Code. O aviso, feito para quem usava o `.vsix` antes de a extensão estar na loja, deixava de aparecer depois da primeira vez que o VS Code abria. Quem instalou pelo `.vsix` deve instalar pela loja para voltar a receber as versões novas.
+- Depois de uma atualização, continua o aviso com o botão **O que mudou**.
+
 ## [0.13.0] - 2026-12-14
 
 ### Pasta de treino
